@@ -51,6 +51,16 @@
   .wtop{display:flex;align-items:center;justify-content:space-between;padding:12px 22px 6px;width:100%;z-index:3;} .wtop h1{font-size:27px;color:var(--grape);text-shadow:0 2px 0 #fff;}
   .wbtn{font-family:'Fredoka';font-size:17px;background:#fff;border:none;border-radius:12px;padding:7px 11px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.12);color:var(--ink);}
   .topmap{position:relative;flex:1;width:100%;overflow:hidden;background:radial-gradient(150px 90px at 80% 18%, rgba(255,255,255,.20), transparent 70%),radial-gradient(170px 110px at 20% 52%, rgba(255,255,255,.16), transparent 70%),radial-gradient(150px 90px at 78% 80%, rgba(255,255,255,.14), transparent 70%),linear-gradient(180deg,#A6DE86,#8FD26E 55%,#7CC65C);}
+  /* время года на карте: фон меняет класс s-… на .topmap (лето — фон выше) */
+  .topmap.s-winter{background:radial-gradient(150px 90px at 80% 18%, rgba(255,255,255,.6), transparent 70%),radial-gradient(170px 110px at 20% 52%, rgba(255,255,255,.5), transparent 70%),radial-gradient(150px 90px at 78% 80%, rgba(255,255,255,.45), transparent 70%),linear-gradient(180deg,#E6EFFA,#D9E6F5 55%,#CCDCEF);}
+  .topmap.s-spring{background:radial-gradient(150px 90px at 80% 18%, rgba(255,255,255,.22), transparent 70%),radial-gradient(170px 110px at 20% 52%, rgba(255,255,255,.18), transparent 70%),radial-gradient(150px 90px at 78% 80%, rgba(255,255,255,.16), transparent 70%),linear-gradient(180deg,#B6EB90,#A0E07A 55%,#8BD565);}
+  .topmap.s-autumn{background:radial-gradient(150px 90px at 80% 18%, rgba(255,255,255,.18), transparent 70%),radial-gradient(170px 110px at 20% 52%, rgba(255,255,255,.14), transparent 70%),radial-gradient(150px 90px at 78% 80%, rgba(255,255,255,.12), transparent 70%),linear-gradient(180deg,#CDD58C,#BBC872 55%,#A9B85E);}
+  /* снегопад: внешняя снежинка падает, внутренняя качается — обе на transform, чтобы не грузить телефон */
+  .snowfall{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;}
+  .snowfall i{position:absolute;top:-16px;animation:snowfall linear infinite;}
+  .snowfall b{display:block;border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(80,110,165,.65);animation:snowsway ease-in-out infinite alternate;}
+  @keyframes snowfall{to{transform:translateY(740px);}}
+  @keyframes snowsway{from{transform:translateX(-12px);}to{transform:translateX(12px);}}
   .patches{position:absolute;inset:0;width:100%;height:100%;z-index:0;}
   .road2{position:absolute;inset:0;width:100%;height:100%;z-index:1;}
   .node{position:absolute;transform:translate(-50%,-70%);display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:2;}
@@ -1153,6 +1163,20 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <!-- снежная шапка: полоса по верхнему краю силуэта (где выше пусто), скруглена, чуть приподнята, снизу голубая тень -->
+  <filter id="snowcap" x="-10%" y="-20%" width="120%" height="140%" color-interpolation-filters="sRGB">
+    <feOffset in="SourceAlpha" dy="2.6" result="dn"/>
+    <feComposite in="SourceAlpha" in2="dn" operator="out" result="top"/>
+    <feGaussianBlur in="top" stdDeviation="0.55" result="tb"/>
+    <feComponentTransfer in="tb" result="cap"><feFuncA type="linear" slope="3" intercept="-0.7"/></feComponentTransfer>
+    <feOffset in="cap" dy="-0.7" result="up"/>
+    <feOffset in="up" dy="0.8" result="shd"/>
+    <feFlood flood-color="#AFC5E3"/><feComposite in2="shd" operator="in" result="blue"/>
+    <feFlood flood-color="#FFFFFF"/><feComposite in2="up" operator="in" result="snow"/>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="blue"/><feMergeNode in="snow"/></feMerge>
+  </filter>
+</defs></svg>
 <div class="stage">
 
   <section id="intro" class="screen active">
@@ -2478,7 +2502,7 @@
     if(!ps){ps=document.createElementNS(SVGNS,'svg');ps.setAttribute('class','patches');
       ps.setAttribute('viewBox','0 0 1360 710');ps.setAttribute('preserveAspectRatio','none');
       topmap.insertBefore(ps,svg);}
-    ps.innerHTML=PATCH.map(p=>'<ellipse cx="'+(p[0]/100*1360)+'" cy="'+(p[1]/100*710)+'" rx="'+p[2]+'" ry="'+p[3]+'" fill="#6DB84C" opacity=".38"/>').join('');
+    ps.innerHTML=PATCH.map(p=>'<ellipse cx="'+(p[0]/100*1360)+'" cy="'+(p[1]/100*710)+'" rx="'+p[2]+'" ry="'+p[3]+'" fill="'+SEA_PATCH[0]+'" opacity="'+SEA_PATCH[1]+'"/>').join('');
     /* четыре слоя поверх друг друга: тёмный край, песчаная насыпь, светлая середина, пунктир.
        Каждый слой рисуем сразу для всех тропинок, иначе край одной ляжет поверх соседней. */
     const plaza=(fill,grow)=>'<ellipse cx="'+HUB[0]+'" cy="'+HUB[1]+'" rx="'+(5.9+grow)+'" ry="'+(5.2+grow*1.9)+
@@ -2490,6 +2514,14 @@
         (L[2]?' stroke-dasharray="'+L[2]+'" opacity=".85"':'')+'/>':'').join('')+
         (L[3]===null?'':plaza(L[0],L[3]))+'</g>';});
     svg.innerHTML=html;}
+  /* ——— время года на карте — по календарю: зима — декабрь…февраль, весна — март…май, лето — июнь…август,
+     осень — сентябрь…ноябрь. Зимой снег идёт каждый третий день: 13.12.2026, 16.12, 19.12 …
+     Посмотреть другое время года: ?season=winter|spring|summer|autumn в адресе, снегопад — ?snow=1 (или ?snow=0). ——— */
+  const SEASON_NOW=(function(){const q=new URLSearchParams(location.search).get('season');if(/^(winter|spring|summer|autumn)$/.test(q||''))return q;
+    const m=new Date().getMonth();return m===11||m<2?'winter':m<5?'spring':m<8?'summer':'autumn';})();
+  function snowToday(){if(SEASON_NOW!=='winter')return false;const q=new URLSearchParams(location.search).get('snow');if(q==='1'||q==='0')return q==='1';
+    const d=new Date(),n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,13))/864e5);return ((n%3)+3)%3===0;}
+  const SEA_PATCH={winter:['#BCD0EA',.5],spring:['#7DCC55',.35],summer:['#6DB84C',.38],autumn:['#A3AE48',.4]}[SEASON_NOW];
   /* трава и декор расставлены в стороне от тропинок и зданий — проверено скриптом */
   const PATCH=[[11,17,150,58],[31,90,170,52],[87,28,160,60],[63,10,140,50],[7,55,130,46],
     [91,74,150,54],[24,40,120,44],[76,60,120,42],[42,93,140,46],[13,80,120,44]];
@@ -2500,7 +2532,29 @@
     [10.5,44,'flower0'],[9,76,'flower1'],[90,54,'flower2'],[94,80,'flower3'],
     [35,15,'flower1'],[61,7,'flower3'],[25.5,51.5,'flower2'],[71,40,'flower0'],
     [40,34,'mush'],[80,24,'mush'],[15,63.5,'mush'],[59,94.5,'mush'],[37.5,24,'mush']];
-  function buildDecor(){DECOR.forEach(d=>{const el=document.createElement('div');el.className='deco';el.style.left=d[0]+'%';el.style.top=d[1]+'%';el.innerHTML=decoSVG(d[2]);topmap.appendChild(el);});}
+  function buildDecor(){topmap.classList.add('s-'+SEASON_NOW);
+    DECOR.forEach((d,i)=>{const el=document.createElement('div');el.className='deco';el.style.left=d[0]+'%';el.style.top=d[1]+'%';el.innerHTML=seaDeco(d[2],i);topmap.appendChild(el);});
+    if(snowToday())topmap.appendChild(snowfall());}
+  /* декор по времени года: осенью кроны жёлтые, оранжевые, красные и вместо цветов опавшие листья; весной деревья в цвету;
+     зимой всё под снежной шапкой (фильтр #snowcap), а цветы и грибы — под сугробиками */
+  const AUT=[['#D9822B','#EFA23A','#F6C443','#9C561C'],['#E3A92C','#F2C645','#F9DC6C','#A1711A'],['#C9472E','#E2643A','#F08A4A','#8E2E1C']];
+  const BLOOM=(pts,r)=>pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="#FFB8D6" stroke="#E57AA8" stroke-width=".6"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(r*.38)+'" fill="#fff"/>').join('');
+  const BLOOM_T=BLOOM([[15,15],[27,12],[22,24],[33,22],[11,27],[20,8],[29,29],[24,17]],2.2),BLOOM_B=BLOOM([[11,17],[19,22],[28,13],[35,20],[25,25]],2);
+  const DRIFT='<svg width="30" height="18" viewBox="0 0 30 18"><path d="M2 16 Q5 8 12 9 Q18 3 23 8 Q28 9 28 16 Z" fill="#fff" stroke="#AFC5E3" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+  function leaves(i){const p=AUT[i%3],L=(x,y,a,c)=>'<g transform="rotate('+a+' '+x+' '+y+')"><ellipse cx="'+x+'" cy="'+y+'" rx="5.4" ry="2.8" fill="'+c+'" stroke="'+p[3]+'" stroke-width=".8"/><path d="M'+(x-4.6)+' '+y+' H'+(x+4.6)+'" stroke="'+p[3]+'" stroke-width=".6"/></g>';
+    return '<svg width="30" height="20" viewBox="0 0 30 20">'+L(9,13,-20,p[1])+L(20,14,25,p[0])+L(15,9,-5,p[2])+'</svg>';}
+  function seaDeco(t,i){const s=decoSVG(t),flat=t.indexOf('flower')===0||t==='mush';
+    if(SEASON_NOW==='winter')return flat?DRIFT:s.replace('>','><g filter="url(#snowcap)">').replace(/<\/svg>$/,'</g></svg>');
+    if(SEASON_NOW==='autumn'){if(t.indexOf('flower')===0)return leaves(i);
+      if(t==='tree'||t==='bush'){const p=AUT[i%3];return s.split('#4C9B33').join(p[0]).split('#5FB441').join(p[1]).split('#6FC64C').join(p[2]).split('#2F6B24').join(p[3]);}}
+    if(SEASON_NOW==='spring'&&(t==='tree'||t==='bush'))return s.replace(/<\/svg>$/,(t==='tree'?BLOOM_T:BLOOM_B)+'</svg>');
+    return s;}
+  /* снегопад: ~70 снежинок разного размера и скорости; клики проходят насквозь */
+  function snowfall(){const d=document.createElement('div');d.className='snowfall';let h='';
+    for(let i=0;i<70;i++){const s=(4+Math.random()*7).toFixed(1);
+      h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;animation-duration:'+(7+Math.random()*7).toFixed(1)+'s;animation-delay:-'+(Math.random()*14).toFixed(1)+'s">'+
+        '<b style="width:'+s+'px;height:'+s+'px;animation-duration:'+(1.6+Math.random()*1.8).toFixed(1)+'s;animation-delay:-'+(Math.random()*3).toFixed(1)+'s"></b></i>';}
+    d.innerHTML=h;return d;}
   const FCOL=['#F368C4','#FF6B6B','#FFD23F','#9B5DE5'];
   function decoSVG(t){
     if(t==='tree')return '<svg width="52" height="58" viewBox="0 0 44 50">'+
@@ -2537,7 +2591,7 @@
   function bBush(y){y=y||69.6;return '<g>'+
     '<circle cx="15.5" cy="'+y+'" r="5" fill="#4F9E33"/><circle cx="20" cy="'+(y+1.3)+'" r="3.9" fill="#69BC48"/>'+
     '<circle cx="64.5" cy="'+y+'" r="5" fill="#4F9E33"/><circle cx="60" cy="'+(y+1.3)+'" r="3.9" fill="#69BC48"/></g>';}
-  function bFlower(x,y,c){return '<g>'+
+  function bFlower(x,y,c){if(SEASON_NOW==='winter')return '';return '<g>'+
     '<path d="M'+x+' '+(y+4.6)+' V'+(y+1.4)+'" stroke="#4F9E33" stroke-width="1.1" stroke-linecap="round"/>'+
     '<circle cx="'+x+'" cy="'+(y-1.5)+'" r="1.6" fill="'+c+'"/><circle cx="'+(x-1.9)+'" cy="'+(y+0.7)+'" r="1.6" fill="'+c+'"/>'+
     '<circle cx="'+(x+1.9)+'" cy="'+(y+0.7)+'" r="1.6" fill="'+c+'"/><circle cx="'+x+'" cy="'+(y+2.4)+'" r="1.6" fill="'+c+'"/>'+
@@ -2968,7 +3022,10 @@
 
   /* домик героя рисуется тем видом, который выбран в витрине; остальные здания — как были */
   function buildingSVG(k){if(k==='home')k=homeSkin();
-    return '<svg viewBox="0 0 80 80" style="width:100%;height:100%">'+(ART[k]||'')+'</svg>';}
+    let a=ART[k]||'';
+    /* осень: кусты и кроны у зданий (заливка #4F9E33 / #69BC48 — только они) рыжие; стебли цветов — обводка, их не трогает */
+    if(SEASON_NOW==='autumn')a=a.split('fill="#4F9E33"').join('fill="#D9822B"').split('fill="#69BC48"').join('fill="#F0B23E"');
+    return '<svg viewBox="0 0 80 80" style="width:100%;height:100%">'+(SEASON_NOW==='winter'?'<g filter="url(#snowcap)">'+a+'</g>':a)+'</svg>';}
   /* герой стоит РЯДОМ со зданием, а не поверх него; у Домика — на площадке, откуда идут дорожки.
      rest — точка, где он реально встал: сглаженная тропинка проходит чуть в стороне от опорной
      stop, и без этого в конце пути он дёргался бы к ней скачком. */
