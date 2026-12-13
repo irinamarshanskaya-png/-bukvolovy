@@ -55,6 +55,13 @@
   .topmap.s-winter{background:radial-gradient(150px 90px at 80% 18%, rgba(255,255,255,.6), transparent 70%),radial-gradient(170px 110px at 20% 52%, rgba(255,255,255,.5), transparent 70%),radial-gradient(150px 90px at 78% 80%, rgba(255,255,255,.45), transparent 70%),linear-gradient(180deg,#E6EFFA,#D9E6F5 55%,#CCDCEF);}
   .topmap.s-spring{background:radial-gradient(150px 90px at 80% 18%, rgba(255,255,255,.22), transparent 70%),radial-gradient(170px 110px at 20% 52%, rgba(255,255,255,.18), transparent 70%),radial-gradient(150px 90px at 78% 80%, rgba(255,255,255,.16), transparent 70%),linear-gradient(180deg,#B6EB90,#A0E07A 55%,#8BD565);}
   .topmap.s-autumn{background:radial-gradient(150px 90px at 80% 18%, rgba(255,255,255,.18), transparent 70%),radial-gradient(170px 110px at 20% 52%, rgba(255,255,255,.14), transparent 70%),radial-gradient(150px 90px at 78% 80%, rgba(255,255,255,.12), transparent 70%),linear-gradient(180deg,#CDD58C,#BBC872 55%,#A9B85E);}
+  /* фон меню локаций под сценой: небо + трава (лето — правила выше) */
+  body.sea-winter #shmenu,body.sea-winter #lmenu,body.sea-winter #bmenu,body.sea-winter #pmenu{background:linear-gradient(180deg,#D3E2F1 0%,#F1F5FA 34%,#EEF4FB 34%,#E3ECF7 100%);}
+  body.sea-autumn #shmenu,body.sea-autumn #lmenu,body.sea-autumn #bmenu,body.sea-autumn #pmenu{background:linear-gradient(180deg,#BFE9F5 0%,#DFF3FB 34%,#CBD27F 34%,#B9C568 100%);}
+  body.sea-winter #fmenu{background:linear-gradient(180deg,#DCE8F5,#F1F5FA);} body.sea-autumn #fmenu{background:linear-gradient(180deg,#F3E6C4,#EDE2B4);}
+  body.sea-winter #cmenu{background:linear-gradient(180deg,#F5D6F0,#EEF3FA);} body.sea-autumn #cmenu{background:linear-gradient(180deg,#F5D6F0,#F1E7C0);}
+  body.sea-winter #smenu{background:linear-gradient(180deg,#D3E2F1 0%,#F1F5FA 44%,#EEF4FB 44%,#E3ECF7 100%);}
+  body.sea-autumn #smenu{background:linear-gradient(180deg,#BFE9F5 0%,#E7F4FA 44%,#D9D79A 44%,#C9C67F 100%);}
   /* снегопад: внешняя снежинка падает, внутренняя качается — обе на transform, чтобы не грузить телефон */
   .snowfall{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;}
   .snowfall i{position:absolute;top:-16px;animation:snowfall linear infinite;}
@@ -1172,6 +1179,18 @@
     <feComponentTransfer in="tb" result="cap"><feFuncA type="linear" slope="3" intercept="-0.7"/></feComponentTransfer>
     <feOffset in="cap" dy="-0.7" result="up"/>
     <feOffset in="up" dy="0.8" result="shd"/>
+    <feFlood flood-color="#AFC5E3"/><feComposite in2="shd" operator="in" result="blue"/>
+    <feFlood flood-color="#FFFFFF"/><feComposite in2="up" operator="in" result="snow"/>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="blue"/><feMergeNode in="snow"/></feMerge>
+  </filter>
+  <!-- то же для сцен локаций шириной 1360: там единица = пиксель, поэтому шапка толще -->
+  <filter id="snowcapL" x="-5%" y="-10%" width="110%" height="120%" color-interpolation-filters="sRGB">
+    <feOffset in="SourceAlpha" dy="7" result="dn"/>
+    <feComposite in="SourceAlpha" in2="dn" operator="out" result="top"/>
+    <feGaussianBlur in="top" stdDeviation="1.6" result="tb"/>
+    <feComponentTransfer in="tb" result="cap"><feFuncA type="linear" slope="3" intercept="-0.7"/></feComponentTransfer>
+    <feOffset in="cap" dy="-2" result="up"/>
+    <feOffset in="up" dy="2.2" result="shd"/>
     <feFlood flood-color="#AFC5E3"/><feComposite in2="shd" operator="in" result="blue"/>
     <feFlood flood-color="#FFFFFF"/><feComposite in2="up" operator="in" result="snow"/>
     <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="blue"/><feMergeNode in="snow"/></feMerge>
@@ -2521,6 +2540,38 @@
     const m=new Date().getMonth();return m===11||m<2?'winter':m<5?'spring':m<8?'summer':'autumn';})();
   function snowToday(){if(SEASON_NOW!=='winter')return false;const q=new URLSearchParams(location.search).get('snow');if(q==='1'||q==='0')return q==='1';
     const d=new Date(),n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,13))/864e5);return ((n%3)+3)%3===0;}
+  document.body.classList.add('sea-'+SEASON_NOW);
+  /* сцены локаций по времени года. Земля — пути от левого до правого края (M0 … 1360): им меняем цвет.
+     Зимой всё, что стоит на земле, получает снежную шапку: объекты между слоями земли
+     заворачиваются в <g filter="url(#snowcapL)">, а сами слои земли остаются вне фильтра —
+     иначе земля закрыла бы силуэты стоящих на ней домов и деревьев. */
+  const SEA_GROUND={winter:{'#8FD46A':'#EEF4FB','#7BC950':'#E3ECF7','#6FBF52':'#E8EFF8','#5FB247':'#DDE7F4'},
+    autumn:{'#8FD46A':'#CBD27F','#7BC950':'#B9C568','#6FBF52':'#AEBB5E','#5FB247':'#A3B257'}}[SEASON_NOW];
+  const SEA_SKY={'#BFE9F5':'#D3E2F1','#E7F6FB':'#F1F5FA','#E4F7FB':'#F1F5FA','#EDF7FB':'#F1F5FA','#9CDCF4':'#CBDDF0','#D8F1FB':'#EEF3FA'};
+  function seaScene(svg){if(!SEA_GROUND)return svg;
+    svg=svg.replace(/(<path d="M0 [^"]*1360[^"]*" fill=")(#[0-9A-Fa-f]{6})"/g,function(m,a,c){return a+(SEA_GROUND[c.toUpperCase()]||c)+'"';})
+      .replace(/(<rect [^>]*width="1360"[^>]*fill=")(#[0-9A-Fa-f]{6})"/g,function(m,a,c){return a+(SEA_GROUND[c.toUpperCase()]||c)+'"';}); /* полоски травы во всю ширину */
+    if(SEASON_NOW!=='winter')return svg;
+    svg=svg.replace(/stop-color="(#[0-9A-Fa-f]{6})"/g,function(m,c){return 'stop-color="'+(SEA_SKY[c.toUpperCase()]||c)+'"';});
+    const d=svg.indexOf('</defs>'),st=d>=0?d+7:svg.indexOf('>')+1,en=svg.lastIndexOf('</svg>');
+    const body=svg.slice(st,en),re=/<\/?g\b[^>]*>|<path d="M0 [^"]*1360[^"]*"[^>]*\/>|<rect width="1360"[^>]*\/>|<rect y="[^"]*" width="1360"[^>]*\/>/g;
+    let out='',depth=0,last=0,m;const wrap=t=>/\S/.test(t)?'<g filter="url(#snowcapL)">'+t+'</g>':t;
+    while((m=re.exec(body))){const t=m[0];
+      if(t.indexOf('<g')===0){if(!/\/>$/.test(t))depth++;continue;}
+      if(t.indexOf('</g')===0){depth--;continue;}
+      if(depth===0){out+=wrap(body.slice(last,m.index))+t;last=m.index+t.length;}}
+    out+=wrap(body.slice(last));
+    return svg.slice(0,st)+out+svg.slice(en);}
+  /* вставить сцену в контейнер; в снежный день сверху идёт снег */
+  function seaFill(el,svg){el.innerHTML=seaScene(svg);
+    if(snowToday()){if(getComputedStyle(el).position==='static')el.style.position='relative';el.style.overflow='hidden';el.appendChild(snowfall());}}
+  /* деревья и кусты сцен: осенью кроны жёлтые, оранжевые, красные по очереди; весной в цвету */
+  let autN=0;
+  function autumnize(s){const p=AUT[autN++%3];
+    return s.split('#5CA836').join(p[0]).split('#4C9B33').join(p[0]).split('#6FBF52').join(p[1]).split('#5FB441').join(p[1]).split('#69BC48').join(p[1])
+      .split('#7BC950').join(p[2]).split('#6FC64C').join(p[2]).split('#2F6B24').join(p[3]);}
+  function seaTree(s,bloom,r){if(SEASON_NOW==='autumn')return autumnize(s);
+    if(SEASON_NOW==='spring'&&bloom)return s.replace(/<\/g>$/,BLOOM(bloom,r)+'</g>');return s;}
   const SEA_PATCH={winter:['#BCD0EA',.5],spring:['#7DCC55',.35],summer:['#6DB84C',.38],autumn:['#A3AE48',.4]}[SEASON_NOW];
   /* трава и декор расставлены в стороне от тропинок и зданий — проверено скриптом */
   const PATCH=[[11,17,150,58],[31,90,170,52],[87,28,160,60],[63,10,140,50],[7,55,130,46],
@@ -3136,7 +3187,7 @@
   function startRound(ch){ensureAudio();cur={ch,need:4,caught:0,speed:90,maxOn:5,interval:.9};
     targetBox.innerHTML='<span class="lbl">Лови букву</span><span class="big">'+ch+'</span>';
     dotsBox.innerHTML='';for(let i=0;i<cur.need;i++){const s=document.createElement('span');s.textContent='⭐';dotsBox.appendChild(s);}
-    show('play');if(!$('#cfBg').innerHTML)$('#cfBg').innerHTML=cfArt();cfPetStart();
+    show('play');if(!$('#cfBg').innerHTML)seaFill($('#cfBg'),cfArt());cfPetStart();
     items.forEach(o=>o.el.remove());items=[];heroX=heroTargetX=field.clientWidth/2;placeHero();running=true;spawnT=0;last=performance.now();raf=requestAnimationFrame(loop);}
   function placeHero(){hero.style.left=(heroX-HW/2)+'px';}
   function pickL(){const t=Math.random()<.5;let x=cur.ch;if(!t){do{x=ALPHABET[Math.random()*ALPHABET.length|0];}while(x===cur.ch);}return{text:x,hit:t};}
@@ -3263,7 +3314,7 @@
     save();updateHUD();
     return got;}
   function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;const t=a[i];a[i]=a[j];a[j]=t;}return a;}
-  function openLettersMenu(){const b=$('#lhScene');if(b&&!b.innerHTML)b.innerHTML=lhArt();show('lmenu');}
+  function openLettersMenu(){const b=$('#lhScene');if(b&&!b.innerHTML)seaFill(b,lhArt());show('lmenu');}
   $('#lmBack').onclick=goWorld;
   $('#lm1').onclick=()=>openPicker();
   $('#lm2').onclick=()=>startAssemble('letters');
@@ -4104,7 +4155,7 @@
 
   /* ---------- ЦИРК: меню + игры ---------- */
   const CIRCUS_OBJ=['🤡','🎈','🎪','🦁','🐘','🎠','🍿','🎩','🐎','🎯','🥁','🎺','⭐','🎁','🐒','🦊','🐰','🐻','🍭','🎡'];
-  function openCircusMenu(){const b=$('#crScene');if(b&&!b.innerHTML)b.innerHTML=crArt();show('cmenu');}
+  function openCircusMenu(){const b=$('#crScene');if(b&&!b.innerHTML)seaFill(b,crArt());show('cmenu');}
   $('#cmBack').onclick=goWorld;
   $('#cm1').onclick=openThemes;
   $('#cm2').onclick=startDiff;
@@ -4137,16 +4188,16 @@
     +'<path d="M0 -118 L36 -56 L-36 -56 Z" fill="#4E9E37"/>'
     +'<path d="M0 -86 L46 -16 L-46 -16 Z" fill="#5CA836"/>'
     +'<path d="M0 -104 L30 -62 L-30 -62 Z" fill="#6FBF52" opacity=".55"/></g>';}
-  function nwTree(x,y,s){return '<g transform="translate('+x+','+y+') scale('+s+')">'
+  function nwTree(x,y,s){return seaTree('<g transform="translate('+x+','+y+') scale('+s+')">'
     +'<rect x="-8" y="-34" width="16" height="42" rx="7" fill="#8B5E3C"/>'
     +'<circle cx="0" cy="-62" r="42" fill="#5CA836"/>'
     +'<circle cx="-28" cy="-40" r="27" fill="#6FBF52"/><circle cx="28" cy="-40" r="27" fill="#6FBF52"/>'
-    +'<circle cx="-2" cy="-88" r="27" fill="#7BC950"/></g>';}
-  function nwBush(x,y,s){return '<g transform="translate('+x+','+y+') scale('+s+')">'
+    +'<circle cx="-2" cy="-88" r="27" fill="#7BC950"/></g>',[[-20,-70],[14,-84],[24,-52],[-34,-42],[4,-56],[-8,-100],[34,-34],[-14,-30]],5.5);}
+  function nwBush(x,y,s){return seaTree('<g transform="translate('+x+','+y+') scale('+s+')">'
     +'<ellipse cx="0" cy="0" rx="42" ry="22" fill="#5CA836"/>'
-    +'<circle cx="-20" cy="-10" r="20" fill="#6FBF52"/><circle cx="16" cy="-14" r="23" fill="#7BC950"/></g>';}
+    +'<circle cx="-20" cy="-10" r="20" fill="#6FBF52"/><circle cx="16" cy="-14" r="23" fill="#7BC950"/></g>',[[-22,-14],[12,-22],[26,-6],[-4,-4],[-32,2]],4.5);}
   const NW_FC=['#F368C4','#FF6B6B','#FFD23F','#9B5DE5','#fff'];
-  function nwFlower(x,y,i,s){const c=NW_FC[i%NW_FC.length];return '<g transform="translate('+x+','+y+') scale('+(s||1)+')">'
+  function nwFlower(x,y,i,s){if(SEASON_NOW==='winter')return '';const c=NW_FC[i%NW_FC.length];return '<g transform="translate('+x+','+y+') scale('+(s||1)+')">'
     +'<rect x="-1.6" y="-10" width="3.2" height="16" fill="#4E9E37"/>'
     +'<circle cx="0" cy="-16" r="5" fill="'+c+'"/><circle cx="-7" cy="-9" r="5" fill="'+c+'"/>'
     +'<circle cx="7" cy="-9" r="5" fill="'+c+'"/><circle cx="0" cy="-2" r="5" fill="'+c+'"/>'
@@ -4548,7 +4599,7 @@
       +'<circle cx="1330" cy="24" r="102"/><circle cx="1206" cy="-18" r="80"/></g>';
     s+='<g fill="#5CA836" opacity=".9"><circle cx="102" cy="46" r="54"/><circle cx="1262" cy="52" r="58"/></g>';
     return s+'</svg>';}
-  function openShopMenu(){const b=$('#nwScene');if(b&&!b.innerHTML)b.innerHTML=nwArt();show('shmenu');}
+  function openShopMenu(){const b=$('#nwScene');if(b&&!b.innerHTML)seaFill(b,nwArt());show('shmenu');}
   $('#shmBack').onclick=goWorld;$('#vanBack').onclick=openShopMenu;
   $('#sh1').onclick=startVanish;$('#sh2').onclick=startCart;$('#sh3').onclick=startCash;
   /* ---------- ЧТО ИСЧЕЗЛО: игра на память ----------
@@ -4901,7 +4952,8 @@
     +'<path d="M-22 -8 l-8 3 l8 3 Z" fill="#FFD23F"/></g>';}
   /* дерево у самого края кадра: обрезанное рамкой, оно даёт ощущение,
      что ребёнок стоит внутри леса, а не смотрит на поле с ёлками */
-  function flEdgeTree(x,by,s,dir){return '<g transform="translate('+x+','+by+') scale('+(s*dir)+','+s+')">'
+  function flEdgeTree(x,by,s,dir){return seaTree(flEdgeTree0(x,by,s,dir));}
+  function flEdgeTree0(x,by,s,dir){return '<g transform="translate('+x+','+by+') scale('+(s*dir)+','+s+')">'
     +'<path d="M-44 0 L-32 -300 L32 -300 L44 0 Z" fill="#8B5E3C"/>'
     +'<path d="M-44 0 L-32 -300 L-8 -300 L-16 0 Z" fill="#7A5133"/>'
     +'<path d="M-36 -128 q-38 -20 -64 -8 q26 22 64 16 Z" fill="#6FBF52"/>'
@@ -4987,7 +5039,7 @@
     s+='<g class="flbun"><g class="flbun2"><g transform="translate(-80,462)">'+flBunny()+'</g></g></g>';
     return s+'</svg>';}
 
-  function openForestMenu(){const b=$('#flScene');if(b&&!b.innerHTML)b.innerHTML=flArt();show('fmenu');}
+  function openForestMenu(){const b=$('#flScene');if(b&&!b.innerHTML)seaFill(b,flArt());show('fmenu');}
   $('#fmBack').onclick=goWorld;$('#fqBack').onclick=openForestMenu;$('#ftBack').onclick=openForestMenu;$('#fsBack').onclick=openForestMenu;
   $('#fm1').onclick=startTails;$('#fm2').onclick=startTrk5;$('#fm4').onclick=startSeasonDress;
   $('#tlBack').onclick=openForestMenu;
@@ -5536,7 +5588,7 @@
   function pkSay(t,delay){$('#pkSay').textContent=t;const s=wkVoice(t);if(!s)return;
     if(delay)setTimeout(()=>speak(s),delay);else speak(s);}
   function openPark(){show('park');$('#pkPrize').classList.remove('on');
-    if(!$('#pkBg').innerHTML)$('#pkBg').innerHTML=pkGameArt();
+    if(!$('#pkBg').innerHTML)seaFill($('#pkBg'),pkGameArt());
     pkLvl=levels.pk||1;renderPkLevels();
     $('#pkFace').textContent=PK_FACES[Math.random()*PK_FACES.length|0];pkNew(true);}
   function renderPkLevels(){const box=$('#pkLevels');box.innerHTML='';
@@ -6052,7 +6104,7 @@
     s+=stSideWag(700,436,.62,'#FFD23F')+stSideWag(793,436,.62,'#7BC950')+stSideLoco(900,433,.62);
     s+='<rect x="0" y="498" width="1360" height="12" fill="#8FD46A"/>';
     return s+'</svg>';}
-  function openStationMenu(){const b=$('#stScene');if(b&&!b.innerHTML)b.innerHTML=stArt();
+  function openStationMenu(){const b=$('#stScene');if(b&&!b.innerHTML)seaFill(b,stArt());
     bdClear();tvClear();snStop();show('smenu');}
   $('#smBack').onclick=goWorld;
   $('#sm1').onclick=stBoard;
@@ -6545,7 +6597,7 @@
   $('#m3More').onclick=function(){$('#m3Prize').classList.remove('on');m3Load();};
 
   /* в Парке теперь две игры, поэтому у локации появилось меню */
-  function openParkMenu(){const b=$('#pkScene');if(b&&!b.innerHTML)b.innerHTML=pkArt();show('pmenu');}
+  function openParkMenu(){const b=$('#pkScene');if(b&&!b.innerHTML)seaFill(b,pkArt());show('pmenu');}
   $('#pmBack').onclick=goWorld;
   $('#pm1').onclick=openPark;
   $('#pm2').onclick=openM3;
@@ -6695,7 +6747,7 @@
       .forEach(function(f){s+=nwFlower(f[0],f[1],f[2],1.05);});
     return s+'</svg>';}
 
-  function openBakeryMenu(){const b=$('#bkScene');if(b&&!b.innerHTML)b.innerHTML=bkArt();show('bmenu');}
+  function openBakeryMenu(){const b=$('#bkScene');if(b&&!b.innerHTML)seaFill(b,bkArt());show('bmenu');}
   $('#bmBack').onclick=goWorld;
   $('#bm1').onclick=function(){openBakery();};
   $('#bm2').onclick=function(){startOdd();};
@@ -7361,7 +7413,18 @@
   const HH_LIST=[];HH_KINDS.forEach(function(t){t.v.forEach(function(v,i){HH_LIST.push({id:t.k+i,t:t,i:i});});});
 
   /* ——— картинки: те же плоские фигуры с обводкой, что и домики на карте ——— */
-  function hhArt(id){
+  function hhArt(id){const s=hhArt0(id),t=hhKind(id);if(!t||!s)return s;
+    if(SEASON_NOW==='winter'&&(t.k==='win'||t.k==='winr'))return s.replace(/<\/svg>$/,HH_WINSNOW[t.k]+'</svg>');
+    if(t.sc!=='yard')return s;
+    if(SEASON_NOW==='winter')return s.replace('>','><g filter="url(#snowcap)">').replace(/<\/svg>$/,'</g></svg>');
+    if(SEASON_NOW==='autumn'&&(t.k==='tree'||t.k==='bush'))return autumnize(s);
+    if(SEASON_NOW==='spring'&&t.k==='tree')return s.replace(/<\/svg>$/,BLOOM([[30,24],[52,16],[68,30],[40,40],[60,44],[24,40],[76,46]],3.2)+'</svg>');
+    return s;}
+  /* окно зимой: снежинки за стеклом и сугробик на подоконнике */
+  const HH_WINSNOW={win:'<g fill="#fff"><circle cx="22" cy="24" r="2.2"/><circle cx="62" cy="54" r="2"/><circle cx="82" cy="64" r="2.4"/><circle cx="30" cy="62" r="1.8"/><circle cx="80" cy="18" r="1.8"/></g>'+
+      '<path d="M3 77 Q14 69 26 75 Q40 68 54 75 Q70 68 84 75 Q92 71 97 77 Z" fill="#fff" stroke="#AFC5E3" stroke-width="1.4"/>',
+    winr:'<g fill="#fff"><circle cx="30" cy="28" r="2.2"/><circle cx="70" cy="58" r="2"/><circle cx="34" cy="64" r="1.8"/><circle cx="64" cy="20" r="1.8"/></g>'};
+  function hhArt0(id){
     const t=hhKind(id);if(!t)return '';
     /* вещи, снятые с чердака, рисуются той же картинкой, что стояла наверху */
     if(t.att)return ATT_ART[t.att]||'';
@@ -8683,7 +8746,8 @@
   const HH_GARDEN='<svg viewBox="0 0 66 100" style="width:100%;height:100%">'+
     '<rect x="3" y="8" width="60" height="92" rx="6" fill="#FFF4E4" stroke="#8A5A2B" stroke-width="3.6"/>'+
     '<rect x="10" y="15" width="46" height="76" rx="5" fill="#CDEEFB" stroke="#8A5A2B" stroke-width="3"/>'+
-    '<circle cx="24" cy="70" r="13" fill="#7BD055"/><circle cx="46" cy="76" r="11" fill="#6FC64C"/>'+
+    (SEASON_NOW==='winter'?'<path d="M10 91 V72 Q24 60 37 72 Q47 65 56 74 V91 Z" fill="#fff" stroke="#AFC5E3" stroke-width="1.6"/>'
+      :'<circle cx="24" cy="70" r="13" fill="'+(SEASON_NOW==='autumn'?'#EFA23A':'#7BD055')+'"/><circle cx="46" cy="76" r="11" fill="'+(SEASON_NOW==='autumn'?'#D9822B':'#6FC64C')+'"/>')+
     '<circle cx="40" cy="34" r="8" fill="#FFD23F"/>'+
     '<path d="M10 53 h46" stroke="#8A5A2B" stroke-width="3"/>'+
     '<circle cx="52" cy="56" r="4.4" fill="#FFD23F" stroke="#D8A21A" stroke-width="2.6"/></svg>';
@@ -8696,8 +8760,10 @@
     '<circle cx="44" cy="76" r="4.2" fill="#FFD23F" stroke="#D8A21A" stroke-width="2.6"/></svg>';
   const YARD_SKY='radial-gradient(circle at 78% 24%,#FFF6C4 26px,transparent 27px),'+
     'radial-gradient(circle at 22% 30%,#fff 22px,transparent 23px),radial-gradient(circle at 32% 34%,#fff 16px,transparent 17px),'+
-    'linear-gradient(180deg,#9FDDF3,#D6F0FA 68%,#EAF7E2)';
-  const YARD_GRASS='repeating-linear-gradient(90deg,#8FD06A 0 46px,#85C862 46px 92px)';
+    (SEASON_NOW==='winter'?'linear-gradient(180deg,#C9DCF0,#E6EFF8 68%,#F4F8FC)':'linear-gradient(180deg,#9FDDF3,#D6F0FA 68%,#EAF7E2)');
+  /* трава дворика по времени года: зимой снег, осенью пожухлая */
+  const YARD_GRASS=SEASON_NOW==='winter'?'repeating-linear-gradient(90deg,#F2F6FC 0 46px,#E7EEF8 46px 92px)':
+    SEASON_NOW==='autumn'?'repeating-linear-gradient(90deg,#CBD27F 0 46px,#C0C874 46px 92px)':'repeating-linear-gradient(90deg,#8FD06A 0 46px,#85C862 46px 92px)';
   /* дверь на кухню: за неё платят один раз, дальше ходи сколько хочешь */
   const HH_KITDOOR='<svg viewBox="0 0 66 100" style="width:100%;height:100%">'+
     '<rect x="2" y="6" width="62" height="94" rx="7" fill="#EBD7AB" stroke="#8A5A2B" stroke-width="3.6"/>'+
@@ -9260,6 +9326,8 @@
     const yard=hhWhere==='yard',kit=hhWhere==='kit',bth=hhWhere==='bath',att=hhWhere==='attic',bed=hhWhere==='bed';
     $('#hhWall').style.background=att?ATTIC_WALL:yard?YARD_SKY:hhBg(hhWallSet(),hhCurWall());
     $('#hhFloor').style.background=att?ATTIC_FLOOR:yard?YARD_GRASS:hhBg(hhFloorSet(),hhCurFloor());
+    /* во дворике в снежный день идёт снег */
+    const sf=$('#hhRoom').querySelector('.snowfall');if(sf)sf.remove();if(yard&&snowToday())$('#hhRoom').appendChild(snowfall());
     $('#hhWrap').classList.toggle('attic',att);
     $('#hhWrap').classList.toggle('bed',bed);
     /* лестница видна только в комнате и в спальне: в остальных сценах слой пуст */
