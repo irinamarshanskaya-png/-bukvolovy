@@ -974,7 +974,8 @@
   .hhpbub{position:absolute;bottom:100%;left:50%;transform:translateX(-50%) scale(0);font-size:22px;
     margin-bottom:6px;transition:transform .2s;} .hhpbub.on{transform:translateX(-50%) scale(1);}
   /* герой живёт в комнате: ходит сам, реагирует на мебель */
-  .hhero{position:absolute;width:124px;height:124px;transform:translate(-50%,-100%);z-index:6;cursor:grab;touch-action:none;}
+  /* 200px — герой заметно крупнее выросшего питомца (118px); сдвиг 13px держит лапки на прежней высоте над точкой стояния, как при 124px */
+  .hhero{position:absolute;width:200px;height:200px;transform:translate(-50%,calc(-100% + 13px));z-index:6;cursor:grab;touch-action:none;}
   .hhero.grab img{filter:drop-shadow(0 0 10px #FFD23F) drop-shadow(0 5px 6px rgba(0,0,0,.28));}
   .hhname,.hhbub{pointer-events:none;}
   .hhero img{width:100%;height:100%;object-fit:contain;transform-origin:50% 100%;
