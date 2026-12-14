@@ -117,6 +117,13 @@
   .node .nlbl{font-family:'Fredoka';font-size:21px;font-weight:600;color:#3a2f1a;background:rgba(255,255,255,.92);border-radius:10px;padding:3px 16px;margin-top:-6px;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,.16);}
   .deco{position:absolute;transform:translate(-50%,-70%) scale(1.6);pointer-events:none;z-index:0;filter:drop-shadow(0 3px 3px rgba(0,0,0,.12));}
   .deco svg{display:block;}
+  /* большая новогодняя ёлка за Домиком (с 1 декабря по 15 января): домик стоит перед ней, клики проходят насквозь */
+  .maptree{position:absolute;left:36.8%;top:55.8%;width:190px;height:247px;transform:translate(-50%,-100%);z-index:2;pointer-events:none;
+    filter:drop-shadow(0 5px 4px rgba(0,0,0,.2));}
+  .mtw{animation:mtw 1.6s ease-in-out infinite;} .mtw.d1{animation-delay:-.55s;} .mtw.d2{animation-delay:-1.1s;}
+  @keyframes mtw{50%{opacity:.3}}
+  .mtstar{transform-box:fill-box;transform-origin:center;animation:mtst 2.2s ease-in-out infinite;}
+  @keyframes mtst{50%{transform:scale(1.25);opacity:.55}}
   /* у Домика подпись уходит влево: иначе она попадает ровно на калитку и героя */
   .node.nhome .nlbl{transform:translateX(-96px);}
   .node .nstar{position:absolute;top:-10px;right:-6px;font-size:20px;filter:grayscale(1) opacity(.4);transition:.2s;} .node.done .nstar{filter:none;transform:scale(1.15);}
@@ -1031,7 +1038,7 @@
   .hhit.on{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 9px #FFD23F) drop-shadow(0 5px 5px rgba(0,0,0,.22));}
   /* питомец ходит следом за героем */
   .hhpet{position:absolute;width:84px;height:84px;transform:translate(-50%,-100%);display:none;z-index:5;
-    cursor:pointer;touch-action:none;}
+    cursor:pointer;touch-action:none;pointer-events:auto;}
   .hhpet.on{display:block;}
   .hhpet.st0{width:58px;height:58px;} .hhpet.st1{width:84px;height:84px;}
   .hhpet.st2{width:100px;height:100px;} .hhpet.st3{width:118px;height:118px;}
@@ -1869,9 +1876,10 @@
         <div class="hhladder" id="hhLadder"></div>
         <div class="hhstair" id="hhStair"></div>
         <div class="hhitems" id="hhItems"></div>
-        <div class="attpets" id="hhPets"></div>
         <div class="hhpmenu" id="hhPMenu"></div>
         <div class="hhero" id="hhHero"><div class="hhname" id="hhName"></div><div class="hhbub" id="hhBub"></div><img id="hhImg" alt="герой"></div>
+        <!-- питомцы после героя: на одной глубине с ним питомец впереди, иначе прозрачные края картинки героя перехватывают нажатие -->
+        <div class="attpets" id="hhPets"></div>
         <div class="hhtip" id="hhTip"><span id="hhTipTxt">Двигай пальцем</span><button class="btn small" id="hhOk">✅</button><button class="btn small coral" id="hhNo">✕</button><button class="btn small" id="hhBox" style="background:#8C93B8;box-shadow:0 6px 0 #6b7192">📦</button></div>
       </div>
       <button class="hhtab" id="hhTab">🛋️</button>
@@ -3083,7 +3091,40 @@
     [40,34,'mush'],[80,24,'mush'],[15,63.5,'mush'],[59,94.5,'mush'],[37.5,24,'mush']];
   function buildDecor(){topmap.classList.add('s-'+SEASON_NOW);
     DECOR.forEach((d,i)=>{const el=document.createElement('div');el.className='deco';el.style.left=d[0]+'%';el.style.top=d[1]+'%';el.innerHTML=seaDeco(d[2],i);topmap.appendChild(el);});
+    if(advPhase().on){const el=document.createElement('div');el.className='maptree';el.innerHTML=mapTreeSVG();topmap.appendChild(el);}
     if(snowToday())topmap.appendChild(snowfall());}
+  /* большая нарядная ёлка для карты: четыре яруса со снегом, огоньки на проводе мигают, шары, подарки, звезда светится */
+  function mapTreeSVG(){
+    const F=v=>(+v).toFixed(1);
+    const T=[[120,215,92],[78,165,74],[40,120,56],[12,78,38]];   /* верх, низ, полуширина яруса */
+    let s='<svg viewBox="0 0 200 260" style="width:100%;height:100%;overflow:visible">';
+    s+='<ellipse cx="100" cy="247" rx="84" ry="12" fill="#fff" stroke="#BCD3EA" stroke-width="2.4"/>';
+    s+='<rect x="88" y="200" width="24" height="44" rx="4" fill="#A86A3C" stroke="#6B4423" stroke-width="3"/>';
+    T.forEach(function(t){const top=t[0],bot=t[1],h=t[2],n=Math.max(3,Math.round(h/16)),w=2*h/n;
+      let p='M100 '+top+' L'+(100+h)+' '+bot;
+      for(let k=0;k<n;k++){const x1=100+h-(k+1)*w;p+=' Q'+F(x1+w/2)+' '+(bot+9)+' '+F(x1)+' '+bot;}
+      s+='<path d="'+p+' Z" fill="#3FAE5A" stroke="#1F6B33" stroke-width="3.6" stroke-linejoin="round"/>';
+      s+='<path d="M100 '+(top+4)+' L'+F(100+h-4)+' '+(bot-1)+' L100 '+(bot-1)+' Z" fill="#1F6B33" opacity=".16"/>';
+      s+='<path d="M'+F(100-6)+' '+(top+14)+' L'+F(100-h*.62)+' '+F(bot-8)+'" stroke="#7ED36F" stroke-width="5" stroke-linecap="round" opacity=".6"/>';
+      const sy=top+(bot-top)*.38,sx=h*.38;let c='M100 '+(top-1)+' L'+F(100+sx)+' '+F(sy);   /* снег на ярусе */
+      for(let k=0;k<4;k++){const x1=100+sx-(k+1)*sx/2;c+=' Q'+F(x1+sx/4)+' '+F(sy+(k%2?7:10))+' '+F(x1)+' '+F(sy);}
+      s+='<path d="'+c+' Z" fill="#fff" stroke="#BCD3EA" stroke-width="2" stroke-linejoin="round"/>';});
+    const ROWS=[[78,50,100,60,122,48],[70,70,100,84,132,68],[58,100,100,116,142,98],[42,146,100,166,158,144],[30,194,100,216,170,192]],CNT=[4,5,7,9,10];
+    const ML=['#FF5A5A','#FFD23F','#5BC0FF','#7BE07B','#FF8AD0'];let n=0;
+    ROWS.forEach(function(a,r){const q=t=>{const u=1-t;return [u*u*a[0]+2*u*t*a[2]+t*t*a[4],u*u*a[1]+2*u*t*a[3]+t*t*a[5]];};
+      s+='<path d="M'+a[0]+' '+a[1]+' Q'+a[2]+' '+a[3]+' '+a[4]+' '+a[5]+'" stroke="#55606E" stroke-width="1.6" fill="none"/>';
+      for(let j=0;j<CNT[r];j++){const p=q((j+.5)/CNT[r]),c=ML[n%5];
+        s+='<g class="mtw d'+(n%3)+'"><circle cx="'+F(p[0])+'" cy="'+F(p[1])+'" r="7.5" fill="'+c+'" opacity=".35"/><circle cx="'+F(p[0])+'" cy="'+F(p[1])+'" r="3.6" fill="'+c+'" stroke="rgba(0,0,0,.25)" stroke-width="1"/></g>';n++;}});
+    [[86,86,'#E8423F'],[118,92,'#4D8FE0'],[72,134,'#FFD23F'],[128,140,'#F06CA6'],[100,130,'#9B5DE5'],[48,182,'#4D8FE0'],[88,186,'#E8423F'],[138,186,'#FFD23F'],[160,200,'#E8423F'],[64,206,'#F06CA6']]
+      .forEach(function(b){s+='<rect x="'+(b[0]-3)+'" y="'+(b[1]-11)+'" width="6" height="4" rx="1.2" fill="#F6C744" stroke="#A87A0C" stroke-width="1"/>'
+        +'<circle cx="'+b[0]+'" cy="'+b[1]+'" r="8" fill="'+b[2]+'" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/><circle cx="'+(b[0]-3)+'" cy="'+(b[1]-3)+'" r="2.4" fill="#fff" opacity=".75"/>';});
+    const g=function(x,y,w,h,c,d,r){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+c+'" stroke="'+d+'" stroke-width="2.6"/>'
+      +'<path d="M'+(x+w/2)+' '+y+' v'+h+' M'+x+' '+(y+h/2)+' h'+w+'" stroke="'+r+'" stroke-width="5"/>'
+      +'<path d="M'+(x+w/2)+' '+y+' c-6 -10 -16 -6 -12 0 z M'+(x+w/2)+' '+y+' c6 -10 16 -6 12 0 z" fill="'+r+'" stroke="'+d+'" stroke-width="1.6"/>';};
+    s+=g(30,214,40,32,'#E8423F','#A51E1E','#F6C744')+g(126,220,44,28,'#4D8FE0','#2C5FA8','#FFFFFF')+g(66,228,26,20,'#7BE07B','#2E8F48','#E8423F');
+    let st='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?9:20;st+=(i?'L':'M')+F(100+Math.cos(a)*r)+' '+F(4+Math.sin(a)*r);}
+    s+='<circle class="mtstar" cx="100" cy="4" r="26" fill="#FFE27A" opacity=".45"/><path d="'+st+'Z" fill="#FFD23F" stroke="#C98612" stroke-width="2.6" stroke-linejoin="round"/>';
+    return s+'</svg>';}
   /* декор по времени года: осенью кроны жёлтые, оранжевые, красные и вместо цветов опавшие листья; весной деревья в цвету;
      зимой всё под снежной шапкой (фильтр #snowcap), а цветы и грибы — под сугробиками */
   const AUT=[['#D9822B','#EFA23A','#F6C443','#9C561C'],['#E3A92C','#F2C645','#F9DC6C','#A1711A'],['#C9472E','#E2643A','#F08A4A','#8E2E1C']];
@@ -10332,8 +10373,10 @@
       s+='<div class="hhpet on st'+hhPetStage(p)+'" data-i="'+i+'">'
         +'<div class="hhpbub"></div><div class="hhpimg">'+hhPetPic(p.k,hhPetStage(p))+'</div><div class="hhpfx"></div><div class="hhpzz">💤</div></div>';});
     box.innerHTML=s;
+    /* появляются со стороны середины комнаты: у краёв двери, а в спальне лестница поверх всего — за ней питомца не нажать */
+    const sd=hhX<50?1:-1;
     petPos=list.map(function(p,i){
-      return {x:Math.max(6,Math.min(94,hhX-9-i*6)),y:hhPetFly(p)?24+i%3*6:hhY,tap:0,dir:i%2?-1:1,ph:i*1.3};});
+      return {x:Math.max(6,Math.min(94,hhX+sd*(9+i*6))),y:hhPetFly(p)?24+i%3*6:hhY,tap:0,dir:i%2?-1:1,ph:i*1.3};});
     petPos.forEach(function(S,i){const z=petSleep[i];if(z&&z.sc===hhWhere){const sp=hhPetBedSpot(z);S.x=sp.x;S.y=sp.y;}});
     hhPMenuClose();
     Array.prototype.forEach.call(box.querySelectorAll('.hhpet'),function(el){
