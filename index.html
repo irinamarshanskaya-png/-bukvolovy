@@ -84,8 +84,8 @@
   .build-actions{display:flex;gap:10px;margin-top:auto;padding:12px 0 16px;}
 
   #world{background:linear-gradient(180deg,#BFE9F5,#CFF0FB);}
-  .wtop{display:flex;align-items:center;justify-content:space-between;padding:12px 22px 6px;width:100%;z-index:3;} .wtop h1{font-size:27px;color:var(--grape);text-shadow:0 2px 0 #fff;}
-  .wbtn{font-family:'Fredoka';font-size:17px;background:#fff;border:none;border-radius:12px;padding:7px 11px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.12);color:var(--ink);}
+  .wtop{display:flex;align-items:center;justify-content:space-between;padding:8px 22px 0;width:100%;z-index:3;} .wtop h1{font-size:27px;color:var(--grape);text-shadow:0 2px 0 #fff;}
+  .wbtn{font-family:'Fredoka';font-size:20px;background:#fff;border:none;border-radius:16px;padding:10px 16px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.12);color:var(--ink);}
   .topmap{position:relative;flex:1;width:100%;overflow:hidden;background:radial-gradient(150px 90px at 80% 18%, rgba(255,255,255,.20), transparent 70%),radial-gradient(170px 110px at 20% 52%, rgba(255,255,255,.16), transparent 70%),radial-gradient(150px 90px at 78% 80%, rgba(255,255,255,.14), transparent 70%),linear-gradient(180deg,#A6DE86,#8FD26E 55%,#7CC65C);}
   /* время года на карте: фон меняет класс s-… на .topmap (лето — фон выше) */
   .topmap.s-winter{background:radial-gradient(150px 90px at 80% 18%, rgba(255,255,255,.6), transparent 70%),radial-gradient(170px 110px at 20% 52%, rgba(255,255,255,.5), transparent 70%),radial-gradient(150px 90px at 78% 80%, rgba(255,255,255,.45), transparent 70%),linear-gradient(180deg,#E6EFFA,#D9E6F5 55%,#CCDCEF);}
@@ -121,7 +121,7 @@
   .node.nhome .nlbl{transform:translateX(-96px);}
   .node .nstar{position:absolute;top:-10px;right:-6px;font-size:20px;filter:grayscale(1) opacity(.4);transition:.2s;} .node.done .nstar{filter:none;transform:scale(1.15);}
   /* положение героя ведёт скрипт по точкам тропинки, поэтому переходов по left/top тут нет */
-  .map-token{position:absolute;width:82px;height:82px;transform:translate(-50%,-72%);z-index:3;pointer-events:none;}
+  .map-token{position:absolute;width:104px;height:104px;transform:translate(-50%,-72%);z-index:3;pointer-events:none;}
   .map-token img{width:100%;height:100%;object-fit:contain;transform-origin:50% 100%;animation:alive 1.9s ease-in-out infinite;filter:drop-shadow(0 4px 5px rgba(0,0,0,.32));transition:scale .22s;}
   /* герой топает не спеша — так же, как ходил по старой карте */
   .map-token.walk img{animation:waddle .5s ease-in-out infinite;}
@@ -216,11 +216,12 @@
   #name{align-items:center;justify-content:center;text-align:center;gap:16px;background:linear-gradient(180deg,#BFE9F5,#E9F9C9);}
   #name h1{font-size:24px;color:var(--grape);text-shadow:0 2px 0 #fff;}
   .nameinput{font-family:'Fredoka';font-size:24px;text-align:center;border:3px solid var(--grape);border-radius:18px;padding:12px 16px;width:min(80vw,300px);outline:none;color:var(--ink);background:#fff;}
-  .tokname{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);color:#22401f;font-family:'Fredoka';font-size:11px;padding:1px 7px;border-radius:8px;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,.16);margin-bottom:2px;}
+  .tokname{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);color:#22401f;font-family:'Fredoka';font-size:13px;padding:1px 8px;border-radius:8px;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,.16);margin-bottom:2px;}
   /* верхняя панель наград: компактные фишки, крупные и читаемые на горизонтальном экране */
   .pagehud{display:flex;gap:8px;align-items:center;white-space:nowrap;}
   .hchip{font-family:'Fredoka';font-size:19px;font-weight:700;color:var(--ink);background:rgba(255,255,255,.94);border-radius:14px;padding:4px 13px 4px 9px;box-shadow:0 3px 8px rgba(0,0,0,.14);display:inline-flex;align-items:center;gap:5px;}
   .hchip b{font-size:21px;font-weight:400;}
+  .wtop .hchip{font-size:22px;padding:6px 15px 6px 11px;border-radius:16px;} .wtop .hchip b{font-size:24px;}
   #final{align-items:center;justify-content:center;text-align:center;gap:16px;z-index:9;background:linear-gradient(180deg,#3a2f66,#6a4aa0);color:#fff;overflow:hidden;}
   #final .fbook{font-size:110px;filter:drop-shadow(0 0 34px rgba(255,220,120,.9));animation:bookpulse 1.8s ease-in-out infinite;}
   #final h1{font-family:'Fredoka';font-size:30px;color:#FFD23F;text-shadow:0 3px 0 rgba(0,0,0,.3);}
