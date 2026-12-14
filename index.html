@@ -2231,7 +2231,29 @@
   /* сорвалась фраза — повторяем её тем же голосом. На запасной голос НЕ переключаемся насовсем:
      одна осечка интернета не должна лишить ребёнка живого голоса до конца игры. */
   const lost=e=>!/canceled|interrupted/i.test((e&&e.error)||'');
-  function speak(t,retry){if(!('speechSynthesis'in window))return;try{speechSynthesis.cancel();speechSynthesis.resume();
+  /* голос Льва: фразы записаны заранее (папка voice/, имя файла — хэш текста фразы), поэтому на всех телефонах
+     звучит одинаково. Ключ — текст без знаков и эмодзи. Чего нет в записи или файл не дошёл —
+     говорит синтезатор браузера, как раньше. Список записанного: */
+  const VREC=new Set('00095f53 00b00619 00fafd6f 014e8af1 01dd0033 01de41d2 01e2872b 01f15a40 02161487 0248317f 0251dc2a 02a33442 02e41065 02ed4def 02fc2865 02fc4b59 030bb30d 033dc477 0392a66a 0398652c 03c07e32 04057da3 042d8304 047ec26e 049a5283 04d4bc03 04e08522 04f14902 0589b4ed 05bb8cb0 05d203a6 05dc2c3c 0649d477 0669773d 06f50e0a 072393ee 075394b6 07d56815 0807c286 080a3510 08239581 088ef844 08d251bd 08ed5761 08ef6205 09239714 0931255b 098f70c1 09d6edbe 0a2398a7 0a722457 0a8e8332 0aef652b 0aefadf2 0af50afc 0b545758 0b60e542 0c058a3b 0c16ca9e 0c3aeaae 0c88fcc5 0cffaf93 0d05727a 0d0f1045 0d301ea3 0d55e934 0d5ce2be 0e0a3e82 0e205c14 0e6df17e 0e815537 0e8625c5 0e8863ed 0f07cd8b 0f1b2a6c 0fc85917 0fca94a2 0fd573ae 0ffca5dc 109da678 10ea7e33 10f36de9 111849e8 113e270a 11695d22 11daa7ee 11f51601 1207d244 12316bea 123b82fe 124b2293 12e400d9 12f1c88f 130291da 13046d21 130a4661 132c5551 13388b1a 135ed447 138c5f57 13939238 13cf75d5 13e2821c 13ed68b2 13fc98f7 1461687f 14933b35 14d296d9 150d7f4e 15367f60 15a839d3 15c6958c 15daa91e 15e33ac6 160a4b1a 166e5a85 166efc77 16d8ecd4 1737cb87 173dede9 17921037 1833a7dc 18661534 18d0a38c 18dcdbc5 199ffd32 19c1685f 19c1f055 1a240e86 1a3bcf59 1a4b8839 1a5de042 1a6cd82d 1a909c33 1b370ddd 1b783d69 1b813b91 1bcbd36e 1bed754a 1bf1be85 1c5aeacd 1cbb4f1d 1d61e42e 1d800368 1df799b6 1f5d4873 1f5e8244 1f7731a0 1fa629c2 2017f740 20296eb7 203266d3 20526499 205b0cb2 20791e90 2111d269 2190a738 220aae42 22107fec 2241c954 2286c46e 22e0414b 23301514 23465e92 23b6dd32 23ddad16 23e143e6 23f1cb1d 250a62b7 2591cac2 25fceda9 2723eecf 27588a40 275fa332 2773af0e 278a1e3a 27a1adcf 27edb41c 27fa8311 2807294b 2829a14d 285d5b17 28e66d81 29271030 29552b7b 298e73da 2a190be4 2a63639c 2a8d5adf 2a954f23 2ad89fab 2b850b65 2ba327fe 2c88a28c 2c9ae912 2cb87f01 2cd99579 2d0c622e 2d530d83 2d78aa8c 2d9bfe76 2ea571ce 2eb9cffe 2f528472 2f8f35a9 2fddfccc 2ff62b7b 300654d0 3054e997 3061ec5b 30cbb868 30db13fb 30ea1f19 31065663 31584051 31810924 320657f6 321ceda7 32c9e82d 32f5f464 32fb5b93 33065989 330b41c4 332c4de1 337a893a 33a28ab9 33c218eb 34065b1c 34bace47 35022d22 35065caf 35200e43 353a8101 3542fb07 35b9ead8 35bc2ac6 35d5be90 35d9cf47 35e78e0a 36065e42 361f196a 3632dbc9 36509974 366d7d8c 36962a0e 36d56824 37065fd5 37e79130 3804753e 38066168 381a7cce 38bd9986 390662fb 3920148f 397d3b69 399183fe 399f59b8 39c55492 3a06648e 3a2b63ba 3a68cc27 3a918591 3b066621 3b1bbb7a 3b918724 3b9b97e3 3be7977c 3be8ba63 3c0667b4 3c15c9e9 3c516f9a 3cce4f59 3cd1aab6 3cd5c405 3cf73c48 3d066947 3d0815f5 3d1391da 3d201adb 3d247479 3d70f83c 3dd9525a 3de5e00d 3e066ada 3e9883d8 3f066c6d 3f0ce15e 3fa2416e 3faf2444 4093c6c0 409fd672 40b8d1ae 410abf1b 410d6959 41588e35 4187bd21 41ba0267 41d944f8 425ba783 4281d17f 4292b61f 432757e7 432eb842 436b1dd2 43a0dcaf 43b133fc 43b99539 43e1bf03 43e7a414 4508228d 4509e651 4574fd26 45875490 45f22923 46eb9657 46f319f3 4752233f 476445e2 47d6d046 4801ace6 48184008 4844c7d0 485a1f96 487af6bd 48af3693 4941975a 495a2129 4966ff51 49a33039 4a2842a0 4a5a22bc 4adda808 4b1e0e0b 4b5a244f 4b915e17 4c050bf1 4c6e94b8 4cec8cc0 4cf34860 4d52794b 4d8bc8d3 4e1cc696 4e2fc162 4e3cda11 4e5c5b02 4ea2934d 4f096833 4f372bd2 4f3bc1c4 4f6e3175 4f96952e 501d5ad8 505a3d01 51e56c0b 51ebfbe8 529ea65e 52ce1d05 534d72f1 545c8cc0 54bfc72d 54f354f8 5501be42 55113619 5562eb2f 55a5a3a6 55a91d14 55de3a17 56343e43 568fdd19 56a7c24a 584749eb 588ba894 58cbfe4d 59113c65 593d8e0f 59b5d151 59cb5ee7 5a4a9dfb 5a4aa696 5a6af424 5a8234ce 5b2663ec 5b67d76c 5bca9d52 5bd8ba8b 5c30a40d 5c38eaa8 5cb2fd05 5cc6443f 5d1142b1 5d41b385 5da64051 5de95702 5e519556 5f06cd5c 5f73b5e2 6014ae59 603701a2 603d4d6e 6082bab1 609dc765 60a0c6ba 60e772b5 61491bfa 618df1b1 61b08b62 61b91a04 61c0af43 61e50cc9 61f39b2f 6228596a 627c3482 628322af 6299cd29 630fc5b1 638ba74e 640352a1 649d57cd 64e29c6a 6516006a 652a18b6 655a12fe 6576fddd 659bc288 659f7480 65dec3ff 6617870d 66574825 665f1441 665f86f6 666d6919 669a16af 66e200a3 675595bc 677d2b82 67d0f3f9 67edc2e0 6806f7ef 686fe1b6 69197934 6919b54b 69993102 69ea2fea 6a039a35 6a245622 6aee8a2f 6affe7a3 6b6e894f 6b7d83d6 6b8a7f85 6b980e35 6bf8704c 6bfcda3c 6cafc0e8 6cd7ee41 6ce7baac 6d1fce38 6db285ae 6ddfa80a 6de50edc 6df7beb1 6e3f95ae 6e8a8dff 6ed98341 6efe14db 6f4d2f1f 712156b3 714c2741 717fa5a9 7199dce8 719b1b70 71aaa239 71c35e41 728660d1 7295da46 72a2df06 72c54a54 72d36ade 7321cf14 734b7c7b 73805a96 73ca809d 73dc148c 74012383 74a52fff 74b4cb85 74ba9d5d 74f5c5ef 750088f2 7509d33f 7513a710 760f39e4 7638e36a 764e79cd 7658f763 772c9daf 775210a2 777d8b63 778f94ac 7792a214 7809d7f8 781f27c4 78b7f6a1 7921f6f4 7978c10d 7a09db1e 7a320d4d 7a395c31 7ae8e34e 7b09dcb1 7b259d6d 7b2620c9 7b7a6262 7b883f6c 7ce598aa 7cf6c18c 7d0bdbfc 7d13b3a8 7d38825f 7d5174b0 7db7ed31 7df7e0da 7dfa1bf6 7e006176 7e3cfd31 7e4c1cd0 7e58132d 7ea840b1 7eb1ee15 7ebd97f5 7f02a1a0 7f08248c 7f23ef16 7f6ff5f1 7fbc4872 7fe3f01f 7ff398a9 80228b07 80315224 80daabaf 81477257 81501e1e 8160b492 820bfe55 82117cf0 822a1e77 826485bb 82f39d62 82f5dbf9 83574b53 83a98705 83d80598 8402a97f 841b45fc 841f67ec 84294fae 84694469 846cea09 8472fa6f 853d1b12 858bab34 85985341 85dae69e 85f5e0b2 85f691d6 86006e0e 86208dc6 8643c7b8 8661a5e1 86f266f6 87082d45 871deb4c 8786ba5b 87902a3c 879fd4b6 87e845de 87f5ee13 88007134 88118662 882090ec 883e8555 88b0e074 88e810b3 8939d98b 8952c047 896c02ad 89c412f5 89e608a4 89f15824 89f3a867 8a02b2f1 8a118988 8a13c81f 8a163aa9 8a339865 8a507c94 8b8c9cf3 8bc9bc74 8bd5bf63 8c163dcf 8cd776e0 8cdc6e44 8cfc5048 8d6b7663 8df271fb 8df5ed4a 8e0cbbc9 8e209a5e 8e900651 8ee81a25 8f0839dd 8f119167 8f164288 8f1982fe 8f552050 8fbd7abd 8fdf025f 9013d191 9031861f 90458805 9065fcea 90c6436e 90f276b4 91cf9fe3 91e81ede 922865b9 922cb8fb 92a6b6df 92c72aea 9301d800 9313d64a 9320a23d 93d329a5 94164a67 9447cfbc 947ec1a3 94ed4da6 95297e72 95506055 955584a5 95eaa5f9 9665db5c 96aaf54a 96c4b5cf 96d892df 96e826bd 974f0412 975bc424 979a8d16 97b0434e 97b80578 97b93c26 97e242d6 98088ea2 981021c9 988a97b3 98d90057 990f1259 996827ed 99e0273b 99e864db 9a592d05 9a6d6c63 9a85387f 9aa50d20 9ad29685 9ad4fb0e 9c46dccb 9cd85fd3 9cdbcdf7 9dc12870 9dcafb20 9e10b3c5 9e4171ec 9e6e45a7 9eb1bad8 9f55bb75 9f8dbb25 9f9a59b8 a09b2ecd a1c73dfd a275fa66 a2ccf40b a30e5f4f a317885b a3314be1 a38f8aae a392066a a3b43476 a4116062 a590ab7b a5a6d36c a61f3dc9 a6a2e63a a71d49ee a7370c19 a7f23528 a88e050e a8d1b8fc a966496a a9bff036 a9cde970 a9e8173f aa04ca34 aa2594cb aa54ef75 aacdeb03 aae451f9 ab1e22a5 ab65699d abbd50b3 abdda69d abed0e3a abfb8e4d ac0e0377 ac80ff07 acacbf67 acef26cf acf43946 ad080fae ad1bbd25 adb2fe46 adb5824e adfeb88e ae02b9d7 ae41fe51 ae670278 ae6dcf2f aeaca520 aecf7727 af463270 af7b6c15 afcdf2e2 afdbac83 b04733e7 b0c038cd b0cdf475 b0d1c421 b11a7af9 b127a34e b1dadb94 b205e9b4 b20b8d67 b23d4597 b2c0cb19 b2d0c4f3 b3157bb3 b33be067 b3af1316 b425f184 b481fa5c b4f33581 b52f0163 b56a2ffc b588efa8 b59bcd59 b5e3ed37 b604dca9 b623d78d b63bea4c b67797b1 b72075df b779466a b7a2e969 b7a91286 b7ad4298 b7dc1809 b8173de0 b8ba09d7 b946fde8 b98cbb5e b9b5ac8a b9f62ce2 ba1f2446 ba7a52f9 ba8cbcf1 bacd4e94 bb4cf70a bb8464e7 bb8cbe84 bb97a789 bbd516f4 bc06fe77 bc1f2b87 bc8cc017 bcc25982 be2716ce be609b67 beec15cc bef63dad bf0207f6 bf121a5e bf44dcb2 bf808f59 bff33102 c005a480 c0285c0f c03c9499 c06fb919 c099aab0 c0e141d0 c105a613 c1ebaa00 c205a7a6 c289041f c305a939 c305efbe c36bc273 c379c037 c3b38962 c3ed8d5a c405aacc c40b237b c46a2d9e c49bb47c c4cc77b7 c505ac5f c53e31f6 c558ae1c c566dd42 c59e4bf1 c5f72644 c605adf2 c6719744 c705af85 c74a53e0 c7ead2d4 c805b118 c8090625 c831b257 c84bb701 c85bde7b c86b3d81 c8859bd2 c8ab65da c8bdd92d c8c4e7f0 c905b2ab c9ba35fa ca05b43e ca065cf2 ca2b933e ca601d47 ca6dcd28 cb05b5d1 cb83256e cc05b764 cc4175a6 ccb1bec7 cd05b8f7 cd42dd16 cd78c071 cdb672b8 ce05ba8a ce8469f6 cec0233a cec34af3 cf05bc1d cf20e541 cf6ff909 cf99a9c2 cf9fc861 cfbb56f8 cfdeef14 d07f62ec d08b911e d15589a4 d19390fb d1bac886 d1bb8092 d1bcc2fe d1eabdef d2116481 d218969b d23dc92a d2421184 d24a1208 d28bfc8e d292fefd d2ac1586 d2c8f2ce d2e71411 d4026076 d405c3fc d427e62a d43132df d451d803 d4619ad3 d4a6be3c d4d038e0 d4d4b3b2 d54bd48c d575e3c7 d5d97b1a d5ff2da4 d60e1d6b d632ace1 d67e28fe d687209a d69096ac d6c0c1ec d7428331 d76c59ba d7bd265c d7db2b0f d830ed87 d87b075d d8d8615c d947393b d95edd6b d9b63491 d9d6fbb4 da3e47d3 da879bfa dabdae0b dadb00db daeb1928 db4010f1 db77d1f0 db7ee47a db83d424 dbc3cc45 dc22517b dcbd6e65 dcc45784 dcce03f0 dd0e60fd dd110870 dd1b71b1 dd688159 de3d720c deb12986 def08c6e df315dca df9662c0 df9c7a10 dfbc924b dfc23164 dfc3ec90 e035809d e0cecf41 e10dbe53 e149472f e20a0d3a e212faaa e27aba4d e2a05bd4 e2b408dd e2da6d59 e33c5ae9 e3586dc6 e3b918d1 e3eada45 e3f35d56 e41b9128 e41cba7b e4bd7afd e55daef4 e56ce99c e58649a8 e586da6f e607e5c3 e6194cb9 e66c78da e6ab148b e6cccf45 e71fe91d e7d752f0 e7e7226f e8010619 e87f1983 e937eeda e97cfe12 e983948b e9ab2635 e9af0d6e ea0a81f4 ea69f3b7 ea6c0504 eb949ce4 ec8ecdee ecb30cf3 ed5cce02 edf8381a ee2b3ff5 ee4badf6 ee72f1e2 ef2c7666 ef48a8a8 ef7f29c2 efb69d44 efde200c eff152f6 f01ade75 f0a1ca1e f0a73c57 f0b8e213 f0d77e4f f10d745c f165554b f1765e94 f18018a4 f204fcf6 f271b147 f2c35731 f2c5023c f3cd64dd f417d847 f41ca439 f4817f82 f4b365cd f4c9891c f4ebec29 f54ae325 f55e26fa f5a9643b f5ab0dad f602c9fe f700e9b7 f7272663 f74b7476 f7a11017 f7b1e520 f7fde209 f806e6d4 f87ef07a f8a6e23c f9140591 f959f359 f99a10e6 f9a8c2ba f9d0d280 fa667224 fa668ac2 fa788eac fab322fd fac715f3 fadd2ba0 fb7ced78 fbaffcc7 fbc1de76 fbdc907a fc0b9bcc fc12068a fc2a65b3 fc5ede07 fca48a14 fce0307a fd639053 fd7b9762 fe38fb3e fe652a59 fe869d66 ff1b25c4 ff9c512b ffa9a2e8 ffcc3283 fff713d6'.split(' '));
+  const vKey=t=>String(t).toLowerCase().replace(/[^а-яёa-z0-9]+/g,' ').trim();
+  function vHash(k){let h=0x811c9dc5;for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return ('0000000'+h.toString(16)).slice(-8);}
+  const vBuf={};let vSrc=null,vTok=0;
+  function vStop(){vTok++;if(vSrc){try{vSrc.onended=null;vSrc.stop();}catch(e){}vSrc=null;}}
+  /* true — фраза записана и пошла играть; onEnd — когда договорит, onFail — если файл не загрузился */
+  function vPlay(t,onEnd,onFail){const h=vHash(vKey(t));if(!VREC.has(h))return false;ensureAudio();if(!actx)return false;
+    vStop();try{speechSynthesis.cancel();}catch(e){}const my=vTok;
+    const go=b=>{if(my!==vTok)return;const src=actx.createBufferSource();src.buffer=b;src.connect(actx.destination);
+      src.onended=()=>{if(vSrc===src)vSrc=null;if(my===vTok&&onEnd)onEnd();};vSrc=src;src.start();};
+    if(vBuf[h])go(vBuf[h]);
+    else fetch('voice/'+h+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();})
+      .then(a=>new Promise((ok,no)=>actx.decodeAudioData(a,ok,no))).then(b=>{vBuf[h]=b;go(b);})
+      .catch(()=>{if(my===vTok)(onFail||(()=>speak(t,1)))();});
+    return true;}
+  /* несколько записанных фраз подряд (заказ в Пекарне); если чего-то нет — остаток говорит синтезатор */
+  function vSeq(lines){let i=0,my=0;const rest=()=>speak(lines.slice(i).join(' '),1);
+    (function next(){if(i>=lines.length)return;
+      if(vPlay(lines[i],()=>setTimeout(()=>{if(vTok===my){i++;next();}},150),rest)){my=vTok;return;}rest();})();}
+  function speak(t,retry){if(!retry&&vPlay(t))return;vStop();if(!('speechSynthesis'in window))return;try{speechSynthesis.cancel();speechSynthesis.resume();
     const u=voiceUp(new SpeechSynthesisUtterance(t));
     u.onerror=e=>{if(!retry&&lost(e))setTimeout(()=>speak(t,1),250);};
     speechSynthesis.speak(u);}catch(e){}}
@@ -2242,6 +2264,8 @@
   function unlockTTS(){if(ttsReady||!('speechSynthesis'in window))return;ttsReady=true;
     try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='ru-RU';speechSynthesis.speak(u);}catch(e){}}
   ['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev,unlockTTS,{capture:true}));
+  ['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev,ensureAudio,{capture:true}));
+  try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
   const sayLetter=ch=>speak(ch.toLowerCase());
 
   /* MONSTER BUILDER */
@@ -3671,13 +3695,20 @@
   function wearHat(){const h=$('#chefHat');h.classList.remove('drop');void h.offsetWidth;h.classList.add('drop');blip();}
   function nextBake(){bkPhase='build';bkBase=null;bkFill={};bkDeco={};bkDecoList=[];bkTab='base';$('#bkCust').textContent=CUSTOMERS[Math.random()*CUSTOMERS.length|0];
     bkOrder=makeBake(BLV[bkLevel]);$('#bkProg').textContent='Заказ '+(bkLevel+1)+' / 6';$('#bkMsg').textContent='';
-    $('#bkBubble').textContent=bakeText(bkOrder);setTimeout(()=>speak(bakeText(bkOrder)),450);
+    $('#bkBubble').textContent=bakeText(bkOrder);setTimeout(()=>vSeq(bakeLines(bkOrder)),450);
     renderOrderCard(true);const peek=$('#bkPeek');
     if(BLV[bkLevel].hide){peek.style.display='inline-block';peek.onclick=()=>{renderOrderCard(true);setTimeout(()=>renderOrderCard(false),2500);};setTimeout(()=>renderOrderCard(false),4200);}else peek.style.display='none';
     renderDessert();renderBkTabs();renderBkPalette();renderBkCtrl();}
   function makeBake(cfg){const o={base:BASES[Math.random()*BASES.length|0],fill:{},deco:{},free:!!cfg.free};if(cfg.free)return o;
     shuf(FILLINGS).slice(0,cfg.fills).forEach(f=>o.fill[f]=cfg.qty?(1+(Math.random()*3|0)):1);if(cfg.deco)shuf(DECOS).slice(0,cfg.deco).forEach(d=>o.deco[d]=1);return o;}
   function bakeText(o){if(o.free)return 'Привет! Приготовь любой вкусный десерт! 🍰';let s='Привет! Хочу '+o.base;const f=Object.keys(o.fill);if(f.length)s+=' с '+f.map(it=>o.fill[it]>1?it+'×'+o.fill[it]:it).join(' и ');const d=Object.keys(o.deco);if(d.length)s+=', укрась '+d.join('');return s+'!';}
+  /* заказ вслух словами: эмодзи синтезатор называет как попало, а голос Льва записан по этим фразам */
+  const BK_SAY={'🍩':'пончик','🧁':'кекс','🍪':'печенье','🎂':'торт','🥐':'круассан'},
+    BK_FILL={'🍓':['клубника','две клубники','три клубники'],'🍌':['банан','два банана','три банана'],'🍫':['шоколад','два кусочка шоколада','три кусочка шоколада'],'🫐':['черника','две ягодки черники','три ягодки черники'],'🍯':['мёд','две ложки мёда','три ложки мёда'],'🥜':['орешек','два орешка','три орешка']},
+    BK_DECO={'🍬':'конфеткой','🌈':'радугой','🍫':'шоколадом','🥥':'кокосом','⭐':'звёздочкой','🩷':'сердечком','🍭':'леденцом','🍓':'клубникой'};
+  function bakeLines(o){if(o.free)return [bakeText(o)];const f=Object.keys(o.fill),d=Object.keys(o.deco),L=['Привет! Хочу '+BK_SAY[o.base]+'!'];
+    if(f.length)L.push('Начинка: '+f.map(it=>BK_FILL[it][o.fill[it]-1]).join(' и ')+'.');
+    if(d.length)L.push('Укрась '+d.map(it=>BK_DECO[it]).join(' и ')+'!');return L;}
   function renderOrderCard(vis){const el=$('#bkOrder');if(bkOrder.free){el.textContent='📝 Любой десерт!';return;}if(!vis){el.textContent='📝 запомнил? 🤔';return;}let s='📝 '+bkOrder.base;const f=Object.keys(bkOrder.fill);if(f.length)s+='  '+f.map(it=>it+(bkOrder.fill[it]>1?'×'+bkOrder.fill[it]:'')).join(' ');const d=Object.keys(bkOrder.deco);if(d.length)s+='  '+d.join(' ');el.textContent=s;}
   function renderDessert(){$('#bkDessert').textContent=bkBase?bkBase:'🍽️';renderDecoEls();renderFillStrip();}
   function renderDecoEls(){const plate=$('#bkPlate');Array.prototype.slice.call(plate.querySelectorAll('.bkdeco')).forEach(e=>e.remove());bkDecoList.forEach(d=>{const el=document.createElement('div');el.className='bkdeco';el.textContent=d.item;el.style.left=d.x+'%';el.style.top=d.y+'%';plate.appendChild(el);});}
@@ -3735,7 +3766,7 @@
         e.style.setProperty('--dx',(n-2)*22+'px');e.style.animationDelay=n*.08+'s';W.appendChild(e);setTimeout(function(){e.remove();},1700);}},2200);
     setTimeout(function(){$('#fdHero').className='fdhero';fdBusy=false;},2950);}
   $('#fdFoods').addEventListener('click',function(e){const b=e.target.closest('.fdfood');if(b)fdFeed(b);});
-  $('#feedBack').onclick=function(){try{speechSynthesis.cancel();}catch(e){}openHouse();};
+  $('#feedBack').onclick=function(){vStop();try{speechSynthesis.cancel();}catch(e){}openHouse();};
 
   /* PICKER + LETTERS */
   const ALPHABET='АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'.split('');
@@ -4562,10 +4593,12 @@
   let introEnded=false;
   function speakSeq(lines,onDone){let i=0;const hasTTS=('speechSynthesis'in window);
     function step(){if(introEnded){return;}if(i>=lines.length){onDone&&onDone();return;}$('#introSub').textContent=lines[i];
+      if(!vPlay(lines[i],()=>{i++;step();},tts))tts();}
+    function tts(){
       if(hasTTS){try{const u=voiceUp(new SpeechSynthesisUtterance(lines[i]));u.onend=()=>{i++;step();};u.onerror=e=>{i++;setTimeout(step,500);};speechSynthesis.speak(u);}catch(e){i++;setTimeout(step,2600);}}
       else{i++;setTimeout(step,2800);}}
-    try{speechSynthesis.cancel();}catch(e){}step();}
-  function afterIntro(){if(introEnded)return;introEnded=true;try{speechSynthesis.cancel();}catch(e){}introSeen=true;save();
+    vStop();try{speechSynthesis.cancel();}catch(e){}step();}
+  function afterIntro(){if(introEnded)return;introEnded=true;vStop();try{speechSynthesis.cancel();}catch(e){}introSeen=true;save();
     if(heroSrc){goWorld();}else{editing=false;renderBuilder();show('build');}}
   function runIntro(){ensureAudio();$('#introStart').style.display='none';
     document.querySelectorAll('#intro .page').forEach((p,i)=>setTimeout(()=>p.classList.add('gone'),500+i*240));
@@ -4585,7 +4618,7 @@
     const cur=Object.values(screens).find(s=>s.classList.contains('active'))||screens.world;flash(cur,'📖 +1 страница!');blip();
     if(pages.length>=PAGE_TARGET&&!finaleDone)setTimeout(runFinale,1600);}
   function runFinale(){if(finaleDone)return;finaleDone=true;save();show('final');confetti(screens.final);
-    setTimeout(()=>{try{const u=new SpeechSynthesisUtterance('Ура! Все страницы вернулись в Волшебную книгу! Вирус знаний исчез. Теперь ты — настоящий Хранитель знаний!');voiceUp(u);speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}},300);}
+    setTimeout(()=>speak('Ура! Все страницы вернулись в Волшебную книгу! Вирус знаний исчез. Теперь ты — настоящий Хранитель знаний!'),300);}
   $('#finalNext').onclick=goWorld;
 
   /* ---------- ЦИРК: сцена локации ----------
@@ -6580,7 +6613,7 @@
     w.classList.remove('gone','go');d.classList.remove('open');
     cb.classList.remove('in','wave');cp.classList.remove('on');tr.classList.remove('away');
     void w.offsetWidth;w.style.transition='';
-    bdLater(function(){tvSpeak('Смотри, '+playerName+'! Это твой паровозик. Садись, ты машинист!');},350);
+    bdLater(function(){tvSpeak('Смотри! Это твой паровозик. Садись, ты машинист!');},350);
     bdLater(function(){w.classList.add('go');w.style.left='520px';},650);
     bdLater(function(){d.classList.add('open');blip();},1500);
     bdLater(function(){w.classList.remove('go');w.classList.add('gone');},2750);
@@ -11635,7 +11668,7 @@
       +'<div class="advcrowd">'+crowd+'</div><button class="btn" id="advFinOk">Ура! 🎉</button></div>';
     F.classList.add('on');advFireworks(9000);setTimeout(advMusic,500);confetti(F);
     speak('С Новым годом! '+txt);
-    $('#advFinOk').onclick=function(){F.classList.remove('on');blip();try{speechSynthesis.cancel();}catch(e){}const f=advFinCb;advFinCb=null;if(f)f();};}
+    $('#advFinOk').onclick=function(){F.classList.remove('on');blip();vStop();try{speechSynthesis.cancel();}catch(e){}const f=advFinCb;advFinCb=null;if(f)f();};}
 
   /* ——— кнопка на карте, сам календарь в декабре, вопрос про уборку после праздников ——— */
   const ADV_SCN=['items','yard','kitchen','bath','attItems','bedroom'];
@@ -11651,9 +11684,9 @@
     advCleanDone();chime(true);flash(screens.world,'Украшения убраны на склад 📦');};
   $('#advCleanSelf').onclick=function(){advCleanDone();blip();};
   $('#advFab').onclick=function(){ensureAudio();blip();advOpen();};
-  $('#advBack').onclick=function(){blip();try{speechSynthesis.cancel();}catch(e){}goWorld();};
+  $('#advBack').onclick=function(){blip();vStop();try{speechSynthesis.cancel();}catch(e){}goWorld();};
   $('#advTaskSay').onclick=function(){ensureAudio();if(advSayNow)speak(advSayNow);};
-  $('#advTaskX').onclick=function(){advTaskFn=null;$('#advTask').classList.remove('on');blip();try{speechSynthesis.cancel();}catch(e){}advClose();};
+  $('#advTaskX').onclick=function(){advTaskFn=null;$('#advTask').classList.remove('on');blip();vStop();try{speechSynthesis.cancel();}catch(e){}advClose();};
   /* ——— декорации экрана календаря: деревня, доска, вывеска ——— */
   function advFirBg(x,y,k,c,sn){return '<g transform="translate('+x+','+y+') scale('+k+')"><rect x="-5" y="58" width="10" height="16" fill="#6B4A5A"/>'
     +'<path d="M0 -70 L30 -20 L18 -20 L42 20 L26 20 L52 62 L-52 62 L-26 20 L-42 20 L-18 -20 L-30 -20 Z" fill="'+c+'"/>'
