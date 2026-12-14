@@ -901,15 +901,6 @@
   .hhwall{position:absolute;left:0;right:0;top:0;height:62%;}
   .hhfloor{position:absolute;left:0;right:0;bottom:0;height:38%;}
   /* спальня: окно в сад, за стеклом погода по календарю игры */
-  .hhgwin{position:absolute;left:39%;top:6%;width:312px;height:234px;display:none;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(60,50,90,.18));}
-  .hhwrap.bed .hhgwin{display:block;}
-  .hhgwin svg{width:100%;height:100%;display:block;}
-  .hhgwin .gwf{animation:gwf linear infinite;}
-  @keyframes gwf{to{transform:translate(6px,104px)}}
-  .hhgwin .gwl{transform-box:fill-box;transform-origin:center;animation:gwl linear infinite;}
-  @keyframes gwl{50%{transform:translate(-10px,52px) rotate(180deg)}to{transform:translate(4px,104px) rotate(360deg)}}
-  .hhgwin .gwcloud{animation:gwcl 12s ease-in-out infinite alternate;}
-  @keyframes gwcl{to{transform:translateX(16px)}}
   /* плинтус на стыке стены и пола */
   .hhbase{position:absolute;left:0;right:0;top:62%;height:14px;transform:translateY(-14px);
     background:linear-gradient(180deg,#FFF6E4,#E8D6B4);border-top:3px solid rgba(0,0,0,.10);}
@@ -1821,7 +1812,6 @@
     <div class="hhwrap shut" id="hhWrap">
       <div class="hhroom" id="hhRoom">
         <div class="hhwall" id="hhWall"></div>
-        <div class="hhgwin" id="hhGWin"></div>
         <div class="hhbase"></div>
         <div class="hhfloor" id="hhFloor"></div>
         <div class="hhdoor" id="hhDoor"></div>
@@ -8046,54 +8036,6 @@
       +advStar(84,26,5,st,'none')+advStar(24,84,4,st,'none')+'<circle cx="56" cy="57" r="2" fill="'+st+'"/></svg>';
     return "url('data:image/svg+xml,"+encodeURIComponent(svg)+"') 0 0/110px 110px,linear-gradient(180deg,"+c1+","+c2+")";}
 
-  /* ——— окно спальни: за ним сад, а погода — по календарю игры (SEASON_NOW, snowToday) ——— */
-  function hhGardenWin(){const S=SEASON_NOW,snow=snowToday();let s='<svg viewBox="0 0 160 120"><defs><clipPath id="gwC"><rect x="10" y="10" width="140" height="90" rx="4"/></clipPath>'
-      +'<linearGradient id="gwS" x1="0" y1="0" x2="0" y2="1">'
-      +(snow?'<stop offset="0" stop-color="#A9B8CC"/><stop offset="1" stop-color="#DCE4EE"/>'
-        :S==='winter'?'<stop offset="0" stop-color="#BFD6EE"/><stop offset="1" stop-color="#EEF4FB"/>'
-        :S==='autumn'?'<stop offset="0" stop-color="#B9CCE0"/><stop offset="1" stop-color="#F6E7CC"/>'
-        :'<stop offset="0" stop-color="#86CEF2"/><stop offset="1" stop-color="#DDF3FB"/>')+'</linearGradient></defs>'
-      +'<rect x="2" y="2" width="156" height="106" rx="7" fill="#FFFDF6" stroke="#B79A73" stroke-width="3"/>'
-      +'<g clip-path="url(#gwC)"><rect x="10" y="10" width="140" height="90" fill="url(#gwS)"/>';
-    /* солнце и облака; в снегопад — сплошные серые тучи */
-    if(snow)s+='<g fill="#EEF2F7" opacity=".9"><ellipse cx="34" cy="20" rx="24" ry="9"/><ellipse cx="78" cy="16" rx="28" ry="10"/><ellipse cx="124" cy="21" rx="26" ry="9"/></g>';
-    else{s+='<g class="gwsun"><circle cx="128" cy="26" r="'+(S==='summer'?11:9)+'" fill="'+(S==='winter'?'#FFF3C4':'#FFE27A')+'"/>'
-        +(S==='summer'?'<g stroke="#FFE27A" stroke-width="2.2" stroke-linecap="round"><path d="M128 9 v5 M128 38 v5 M111 26 h5 M140 26 h5 M116 14 l3.5 3.5 M136.5 34.5 l3.5 3.5 M116 38 l3.5 -3.5 M136.5 17.5 l3.5 -3.5"/></g>':'')+'</g>'
-        +'<g fill="#fff" opacity=".92" class="gwcloud"><ellipse cx="40" cy="24" rx="13" ry="6"/><ellipse cx="50" cy="21" rx="10" ry="6"/><ellipse cx="80" cy="32" rx="9" ry="4.5"/></g>';}
-    const hill=S==='winter'?'#F4F8FC':S==='autumn'?'#D9C27A':S==='spring'?'#A6DD7E':'#86CC62',
-      ground=S==='winter'?'#FBFDFF':S==='autumn'?'#C9C46E':S==='spring'?'#8ED46A':'#74C352';
-    s+='<path d="M10 70 Q40 56 74 66 T150 60 V100 H10 Z" fill="'+hill+'"/>';
-    /* ёлка справа: зимой в снегу */
-    s+='<rect x="117" y="78" width="5" height="8" fill="#6E4A2A"/><path d="M119.5 40 L130 58 L125 58 L134 74 L128 74 L138 88 L101 88 L111 74 L105 74 L114 58 L109 58 Z" fill="#2E8F48" stroke="#1F6B33" stroke-width="1.4" stroke-linejoin="round"/>';
-    if(S==='winter')s+='<path d="M119.5 40 L124 48 Q119 46 115 48 Z M112 60 Q120 56 127 60 L129 63 Q120 60 110 63 Z M107 76 Q120 71 132 76 L134 79 Q120 75 105 79 Z" fill="#fff"/>';
-    /* яблоня слева: весной в цвету, летом с яблоками, осенью рыжая, зимой голая в снегу */
-    s+='<path d="M38 92 L39 66 M39 76 L30 66 M39 70 L48 60" stroke="#7A5232" stroke-width="'+(S==='winter'?3:4)+'" stroke-linecap="round" fill="none"/>';
-    if(S==='winter')s+='<path d="M39 66 L36 52 M36 58 L28 50 M39 66 L44 50 M44 56 L52 50 M30 66 L22 60" stroke="#7A5232" stroke-width="2.2" stroke-linecap="round" fill="none"/>'
-      +'<path d="M27 49 q3 -2 6 0 M34 51 q2 -2 4 0 M42 49 q3 -2 5 0 M50 49 q3 -2 5 0 M20 59 q3 -2 5 0" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/>';
-    else{const cA=S==='autumn'?'#F0A23A':S==='spring'?'#9ADB74':'#5FB247',cB=S==='autumn'?'#D9822B':S==='spring'?'#7CC95A':'#4E9E3A';
-      s+='<circle cx="39" cy="54" r="17" fill="'+cA+'"/><circle cx="27" cy="62" r="11" fill="'+cB+'"/><circle cx="51" cy="62" r="11" fill="'+cB+'"/><circle cx="34" cy="48" r="9" fill="'+cA+'"/><circle cx="46" cy="46" r="9" fill="'+cA+'"/>';
-      if(S==='spring')[[30,50],[42,44],[48,56],[36,60],[26,60],[52,50],[40,54]].forEach(function(p){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.4" fill="#FFC2DA" stroke="#F08AB4" stroke-width=".8"/>';});
-      if(S==='summer')[[32,52],[45,48],[50,60],[37,62],[27,60]].forEach(function(p){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.8" fill="#E8423F"/>';});}
-    /* забор и земля */
-    s+='<rect x="10" y="86" width="140" height="14" fill="'+ground+'"/>';
-    let f='';for(let x=14;x<150;x+=12)f+='<path d="M'+x+' 92 V76 l3 -4 l3 4 V92 Z"/>';
-    s+='<g fill="#FFF6E6" stroke="#B79A73" stroke-width="1">'+f+'</g><path d="M10 80 H150 M10 88 H150" stroke="#D8C09A" stroke-width="2.4"/>';
-    if(S==='winter')s+='<path d="M10 90 Q30 84 50 89 T90 88 T130 89 T150 87 V100 H10 Z" fill="#fff"/><g fill="#fff">'+(function(){let c='';for(let x=14;x<150;x+=12)c+='<ellipse cx="'+(x+3)+'" cy="72.5" rx="3.6" ry="1.6"/>';return c;})()+'</g>'
-      /* снеговик у забора */
-      +'<circle cx="74" cy="92" r="7" fill="#fff" stroke="#AFC5E3" stroke-width="1.2"/><circle cx="74" cy="82" r="5" fill="#fff" stroke="#AFC5E3" stroke-width="1.2"/><path d="M74 82 l5 1.2 -5 1" fill="#FF8A3D"/><circle cx="72.3" cy="80.6" r=".8" fill="#37344F"/><circle cx="75.6" cy="80.6" r=".8" fill="#37344F"/><path d="M69 86.4 h10" stroke="#E8423F" stroke-width="2"/>';
-    else if(S==='autumn')s+='<g fill="#E8823A"><ellipse cx="60" cy="95" rx="3" ry="1.4"/><ellipse cx="96" cy="97" rx="3" ry="1.4" fill="#D9A23A"/><ellipse cx="24" cy="96" rx="3" ry="1.4"/></g>'
-      +'<circle cx="84" cy="94" r="4.6" fill="#F08A2A" stroke="#B8561A" stroke-width="1"/><path d="M84 89.6 v-2.4" stroke="#4E8F2E" stroke-width="1.4"/>';
-    else s+=[[60,92,'#FF6B6B'],[68,94,'#FFD23F'],[92,93,'#F368C4'],[100,95,'#9B5DE5'],[20,94,'#FFD23F']].map(function(p){
-      return '<path d="M'+p[0]+' 100 V'+(p[1]+2)+'" stroke="#4E8F2E" stroke-width="1.2"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.6" fill="'+p[2]+'"/>';}).join('');
-    /* погода: снегопад зимой в снежный день, листопад осенью, лепестки весной */
-    if(snow){for(let n=0;n<18;n++)s+='<circle class="gwf" cx="'+(12+n*7.7).toFixed(1)+'" cy="2" r="'+(1+n%3*.5)+'" fill="#fff" style="animation-duration:'+(3+n%5*.7).toFixed(1)+'s;animation-delay:-'+(n*.61%4).toFixed(2)+'s"/>';}
-    else if(S==='autumn'){for(let n=0;n<7;n++)s+='<ellipse class="gwl" cx="'+(30+n*16)+'" cy="2" rx="2.6" ry="1.3" fill="'+(n%2?'#E8823A':'#D9A23A')+'" style="animation-duration:'+(5+n%3).toFixed(1)+'s;animation-delay:-'+(n*.9).toFixed(1)+'s"/>';}
-    else if(S==='spring'){for(let n=0;n<5;n++)s+='<ellipse class="gwl" cx="'+(30+n*22)+'" cy="2" rx="1.8" ry="1.1" fill="#FFC2DA" style="animation-duration:'+(6+n%3).toFixed(1)+'s;animation-delay:-'+(n*1.3).toFixed(1)+'s"/>';}
-    s+='<path d="M22 12 L10 30 M40 12 L14 50" stroke="#fff" stroke-width="5" opacity=".22"/></g>';
-    /* рама с перекладинами и подоконник; зимой по углам стекла иней */
-    s+='<rect x="10" y="10" width="140" height="90" rx="4" fill="none" stroke="#B79A73" stroke-width="2"/><path d="M80 10 V100 M10 54 H150" stroke="#FFFDF6" stroke-width="5"/><path d="M80 10 V100 M10 54 H150" stroke="#D8C09A" stroke-width="1"/>';
-    if(S==='winter')s+='<path d="M10 92 Q20 90 24 100 H10 Z M150 92 Q140 90 136 100 H150 Z" fill="#fff" opacity=".85"/>';
-    return s+'<rect x="0" y="104" width="160" height="12" rx="4" fill="#FFF4E4" stroke="#B79A73" stroke-width="2.4"/></svg>';}
   const HH_K={};HH_KINDS.forEach(function(t){HH_K[t.k]=t;});
   /* id вещи = вид + номер варианта. Старые записи без номера читаем как первый вариант */
   function hhKind(id){const m=/^([a-z]+)(\d*)$/.exec(id||'');return m?HH_K[m[1]]:null;}
@@ -10023,8 +9965,6 @@
     const sf=$('#hhRoom').querySelector('.snowfall');if(sf)sf.remove();if(yard&&snowToday())$('#hhRoom').appendChild(snowfall());
     $('#hhWrap').classList.toggle('attic',att);
     $('#hhWrap').classList.toggle('bed',bed);
-    /* окно в сад рисуем один раз за вход: перерисовка на каждой покупке сбивала бы снегопад */
-    const gw=$('#hhGWin');if(!bed)gw.innerHTML='';else if(!gw.innerHTML)gw.innerHTML=hhGardenWin();
     /* лестница видна только в комнате и в спальне: в остальных сценах слой пуст */
     $('#hhStair').innerHTML=(bed||(!yard&&!kit&&!bth&&!att))?hhStairArt():'';
     $('#hhLadder').innerHTML=kit?hhLadderArt():'';
