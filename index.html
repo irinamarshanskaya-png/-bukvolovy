@@ -3799,14 +3799,16 @@
 
   /* ---------- ПИТОМЕЦ НА ПОЛЯНЕ ----------
      Берём того же зверька, что куплен и подрос дома. Питомцев теперь может быть много,
-     на поляну выходит первый вылупившийся — двоих на этом экране не разместить.
+     на поляну выходит один (двоих на этом экране не разместить) — каждый раунд следующий по очереди.
      Яйцо не бегает, поэтому в игру выходит только вылупившийся, как и в комнате.
      Питомец не приклеен к герою: он держится сбоку, а цель ещё и медленно качается
      (cfPetT), поэтому даже у стоящего героя зверёк переминается и меняет место. */
   let cfPetOn=false,cfPetX=0,cfPetW=96,cfPetT=0,cfPetFly=false,cfPetDir=1;
   let petSleep={};   /* кто из питомцев уложен спать: индекс → место. Не сохраняется: в новый заход все снова гуляют */
+  let cfPetTurn=Math.random()*1000|0;   /* питомцы выходят по очереди, каждый раунд следующий; с кого начать — случайно */
   function cfPetStart(){const el=$('#cfPet');
-    const p=(houseSt.pets||[]).filter(function(x,i){return hhPetStage(x)>0&&!petSleep[i];})[0];   /* спящий остаётся дома */
+    const all=(houseSt.pets||[]).filter(function(x,i){return hhPetStage(x)>0&&!petSleep[i];});   /* спящий остаётся дома */
+    const p=all.length?all[cfPetTurn++%all.length]:null;
     const st=p?hhPetStage(p):0;
     cfPetOn=!!p;cfPetFly=!!p&&hhPetFly(p);
     el.classList.toggle('on',cfPetOn);el.classList.toggle('fly',cfPetFly);el.classList.remove('run');
