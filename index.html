@@ -80,7 +80,7 @@
   .tab{font-size:22px;background:#fff;border:none;border-radius:14px;width:46px;height:44px;cursor:pointer;box-shadow:0 3px 7px rgba(0,0,0,.12);} .tab.sel{outline:4px solid var(--grape);outline-offset:1px;}
   .opts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:100%;max-width:380px;min-height:66px;}
   .opt{width:60px;height:60px;background:#fff;border-radius:16px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.12);padding:4px;transition:transform .07s;}
-  .opt:active{transform:scale(.94);} .opt.sel{outline:4px solid var(--sun);outline-offset:1px;} .opt svg{width:100%;height:100%;} .opt .cc{width:100%;height:100%;border-radius:12px;}
+  .opt:active{transform:scale(.94);} .opt.sel{outline:4px solid var(--sun);outline-offset:1px;} .opt svg{width:100%;height:100%;} .opt .cc{width:100%;height:100%;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);}
   .build-actions{display:flex;gap:10px;margin-top:auto;padding:12px 0 16px;}
 
   #world{background:linear-gradient(180deg,#BFE9F5,#CFF0FB);}
@@ -2269,7 +2269,7 @@
   const sayLetter=ch=>speak(ch.toLowerCase());
 
   /* MONSTER BUILDER */
-  const COLORS=[['#7BC950','#5CA836'],['#4DB6E5','#2E93C4'],['#FF6B6B','#E24B4B'],['#FFD23F','#E9B21E'],['#9B5DE5','#7B3FC4'],['#FF9FC7','#F06CA6'],['#FF9F45','#E97D22'],['#3FC6B0','#2AA492'],['#B79CF0','#9578D6'],['#8FE0A0','#66C77E']];
+  const COLORS=[['#7BC950','#5CA836'],['#4DB6E5','#2E93C4'],['#FF6B6B','#E24B4B'],['#FFD23F','#E9B21E'],['#9B5DE5','#7B3FC4'],['#FF9FC7','#F06CA6'],['#FF9F45','#E97D22'],['#3FC6B0','#2AA492'],['#B79CF0','#9578D6'],['#8FE0A0','#66C77E'],['#34313B','#1E1C23'],['#F7F6FA','#D3D2DE']]; /* 10 чёрный, 11 белый — в конце, чтобы номера прежних цветов в сохранениях не сдвинулись */
   let sel={body:'round',color:0,eyes:'bigRound',mouth:'smile',ears:'none',horns:'none',tail:'none',acc:'none'};let editing=false,renaming=false; /* sel — выбор прежнего героя, остаётся только для старых сохранений */
   let mon=null; /* выбор живого героя: тело, цвет, глаза… — лежит в сохранении */
   function starShape(cx,cy,r,c){let p='';for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5,a2=a+Math.PI/5;p+=(i?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1)+'L'+(cx+r*0.45*Math.cos(a2)).toFixed(1)+' '+(cy+r*0.45*Math.sin(a2)).toFixed(1);}return '<path d="'+p+'Z" fill="'+c+'"/>';}
